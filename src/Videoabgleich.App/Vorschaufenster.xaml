@@ -1,0 +1,45 @@
+<Window x:Class="Videoabgleich.App.Vorschaufenster"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Videoabgleich.App"
+        Title="{Binding Titel}" Width="900" Height="560" MinWidth="460" FontSize="13"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <DockPanel Margin="18">
+        <TextBlock DockPanel.Dock="Top" FontSize="18" FontWeight="SemiBold" x:Name="Kopf" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Text}" TextWrapping="Wrap" Margin="0,6,0,12" />
+        <Border DockPanel.Dock="Top" CornerRadius="5" Padding="10,7" Margin="0,0,0,12" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Warnung}" Value="">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <DockPanel>
+                <TextBlock Text="&#xE7BA;" Style="{StaticResource Zeichen}" Margin="0,2,10,0" VerticalAlignment="Top" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                <TextBlock Text="{Binding Warnung}" TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="Ja" Content="{Binding Bestaetigen}" Click="Bestaetigt" Margin="0,0,8,0" />
+            <Button x:Name="Nein" Content="{app:L 'Back', 'Zurück'}" IsCancel="True" />
+        </StackPanel>
+        <Border x:Name="Dateien" Style="{StaticResource Flaeche}" Padding="4">
+            <DataGrid Style="{StaticResource Tabelle}" ItemsSource="{Binding Zeilen}" AutomationProperties.Name="{app:L 'Affected files', 'Betroffene Dateien'}">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Width="36" CellStyle="{StaticResource Kastenzelle}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ContentPresenter Content="{Binding AktionSymbol}" HorizontalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="{app:L 'File', 'Datei'}" Width="*" CellTemplate="{StaticResource DateiMitOrdner}" />
+                    <DataGridTextColumn Header="{app:L 'Action', 'Aktion'}" Binding="{Binding AktionText, Mode=OneTime}" Width="210" ElementStyle="{StaticResource Gekuerzt}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </DockPanel>
+</Window>

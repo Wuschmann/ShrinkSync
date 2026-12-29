@@ -1,0 +1,160 @@
+<Window x:Class="Videoabgleich.App.Hauptfenster"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Videoabgleich.App"
+        xmlns:a="clr-namespace:Videoabgleich.App.Ansichten"
+        xmlns:k="clr-namespace:Videoabgleich.Kern;assembly=Videoabgleich.Kern"
+        Title="{x:Static k:Programm.Name}" MinWidth="1150" MinHeight="640"
+        WindowStartupLocation="CenterScreen" FontSize="13">
+    <Window.Resources>
+        <Style x:Key="Navigationspunkt" TargetType="ListBoxItem" BasedOn="{StaticResource Reiter}">
+            <Setter Property="Margin" Value="0,0,0,3" />
+            <Setter Property="Padding" Value="10,9" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+    </Window.Resources>
+    <Grid Margin="10,10,12,8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="188" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel>
+            <Button DockPanel.Dock="Top" Style="{StaticResource Flachknopf}" Command="{Binding ZeigeEinstellungenCommand}" Margin="0,0,0,8" ToolTip="{app:L 'Can be changed in Settings', 'Lässt sich in den Einstellungen umstellen'}"
+                    AutomationProperties.Name="{app:L 'Mode', 'Betriebsart'}">
+                <Button.Visibility>
+                    <Binding Path="IstEingerichtet" Converter="{StaticResource Sichtbar}" />
+                </Button.Visibility>
+                <TextBlock Text="{Binding BetriebsartText, Mode=OneWay}" Style="{StaticResource Leise}" TextWrapping="Wrap" />
+            </Button>
+            <StackPanel DockPanel.Dock="Bottom">
+                <Button Content="{Binding EinlesenText}" Tag="&#xE72C;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding AbgleichenCommand}"
+                        HorizontalAlignment="Stretch" Padding="10,8" ToolTip="{Binding EinlesenHinweis}" />
+                <TextBlock Text="{Binding StandText}" Style="{StaticResource NurMitInhalt}" Margin="4,6,0,0" />
+            </StackPanel>
+            <ListBox x:Name="Navigation" Background="Transparent" BorderThickness="0" FontSize="14" ItemContainerStyle="{StaticResource Navigationspunkt}"
+                     AutomationProperties.Name="{app:L 'Views', 'Ansichten'}">
+                <ListBox.Template>
+                    <ControlTemplate TargetType="ListBox">
+                        <ItemsPresenter />
+                    </ControlTemplate>
+                </ListBox.Template>
+                <ListBoxItem AutomationProperties.Name="{app:L 'Library', 'Bibliothek'}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8F1;" Style="{StaticResource Zeichen}" FontSize="17" Width="30" />
+                        <TextBlock Text="{app:L 'Library', 'Bibliothek'}" />
+                    </StackPanel>
+                </ListBoxItem>
+                <ListBoxItem AutomationProperties.Name="{app:L 'Decisions', 'Entscheidungen'}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Right" CornerRadius="9" Padding="7,0,7,1" VerticalAlignment="Center" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding OffeneEntscheidungen}" Value="0">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding OffeneEntscheidungen}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                        </Border>
+                        <TextBlock Text="&#xE9CE;" Style="{StaticResource Zeichen}" FontSize="17" Width="30" />
+                        <TextBlock Text="{app:L 'Decisions', 'Entscheidungen'}" />
+                    </DockPanel>
+                </ListBoxItem>
+                <ListBoxItem AutomationProperties.Name="{app:L 'Queue', 'Warteschlange'}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Right" CornerRadius="9" Padding="7,0,7,1" VerticalAlignment="Center" Background="{DynamicResource SystemFillColorNeutralBackgroundBrush}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Warteschlange.Anzahl}" Value="0">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding Warteschlange.Anzahl}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        </Border>
+                        <TextBlock Text="&#xE8FD;" Style="{StaticResource Zeichen}" FontSize="17" Width="30" />
+                        <TextBlock Text="{app:L 'Queue', 'Warteschlange'}" />
+                    </DockPanel>
+                </ListBoxItem>
+                <ListBoxItem AutomationProperties.Name="{app:L 'Backups', 'Sicherungen'}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE81C;" Style="{StaticResource Zeichen}" FontSize="17" Width="30" />
+                        <TextBlock Text="{app:L 'Backups', 'Sicherungen'}" />
+                    </StackPanel>
+                </ListBoxItem>
+                <ListBoxItem AutomationProperties.Name="{app:L 'Set up', 'Einrichten'}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE9D5;" Style="{StaticResource Zeichen}" FontSize="17" Width="30" />
+                        <TextBlock Text="{app:L 'Set up', 'Einrichten'}" />
+                    </StackPanel>
+                </ListBoxItem>
+                <ListBoxItem AutomationProperties.Name="{app:L 'Settings', 'Einstellungen'}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE713;" Style="{StaticResource Zeichen}" FontSize="17" Width="30" />
+                        <TextBlock Text="{app:L 'Settings', 'Einstellungen'}" />
+                    </StackPanel>
+                </ListBoxItem>
+                <ListBoxItem AutomationProperties.Name="{app:L 'Help', 'Hilfe'}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE897;" Style="{StaticResource Zeichen}" FontSize="17" Width="30" />
+                        <TextBlock Text="{app:L 'Help', 'Hilfe'}" />
+                    </StackPanel>
+                </ListBoxItem>
+            </ListBox>
+        </DockPanel>
+
+        <DockPanel Grid.Column="2">
+            <DockPanel DockPanel.Dock="Bottom" Margin="2,6,2,0" Height="24">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Flachknopf}" Command="{Binding ZeigeUeberCommand}" Padding="6,2" Margin="12,0,0,0" VerticalAlignment="Center"
+                        ToolTip="{app:L 'About this app', 'Über diese App'}" AutomationProperties.Name="{app:L 'About this app', 'Über diese App'}">
+                    <TextBlock Text="{Binding Fusszeile, Mode=OneTime}" Style="{StaticResource Leise}" />
+                </Button>
+                <Button DockPanel.Dock="Right" Content="{app:L 'Cancel', 'Abbrechen'}" Command="{Binding AbgleichenCancelCommand}" Padding="8,1"
+                        Visibility="{Binding LiestEin, Converter={StaticResource Sichtbar}}" />
+                <ProgressBar DockPanel.Dock="Right" Width="220" Height="4" Margin="12,0" Value="{Binding EinleseFortschritt, Mode=OneWay}" IsIndeterminate="{Binding FortschrittUnbekannt}"
+                             Visibility="{Binding LiestEin, Converter={StaticResource Sichtbar}}" />
+                <TextBlock Text="{Binding Meldung}" Style="{StaticResource Leise}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Meldung}" />
+            </DockPanel>
+            <!-- Wozu die Ansicht da ist, je Ansicht ausblendbar -->
+            <Border DockPanel.Dock="Top" CornerRadius="5" Padding="12,3,4,3" Margin="0,0,0,8" Background="{DynamicResource SystemFillColorNeutralBackgroundBrush}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Kurztext}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Flachknopf}" Command="{Binding KurztextAusblendenCommand}" Padding="7,5" Margin="8,0,0,0" VerticalAlignment="Center"
+                            ToolTip="{app:L 'Hide. It can be shown again under Help.', 'Ausblenden. Unter Hilfe lässt es sich wieder einblenden.'}" AutomationProperties.Name="{app:L 'Hide short explanation', 'Kurzerklärung ausblenden'}">
+                        <TextBlock Text="&#xE711;" Style="{StaticResource Zeichen}" FontSize="11" />
+                    </Button>
+                    <TextBlock Text="&#xE946;" Style="{StaticResource Zeichen}" Margin="0,0,10,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{Binding Kurztext, Mode=OneWay}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+            <!-- Alle Ansichten bleiben geladen, damit Auswahl und Blätterstand beim Wechsel erhalten bleiben. -->
+            <Grid>
+                <Grid x:Name="Bibliothek">
+                    <a:StartAnsicht />
+                    <a:BibliothekAnsicht DataContext="{Binding Bibliothek}"
+                                         Visibility="{Binding DataContext.HatErgebnis, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sichtbar}}" />
+                </Grid>
+                <a:EntscheidungenAnsicht x:Name="Entscheidungen" DataContext="{Binding Entscheidungen}" />
+                <a:WarteschlangeAnsicht x:Name="Warteschlange" DataContext="{Binding Warteschlange}" />
+                <a:SicherungenAnsicht x:Name="Sicherungen" DataContext="{Binding Sicherungen}" />
+                <a:EinrichtungAnsicht x:Name="Einrichtung" DataContext="{Binding Einrichtung}" />
+                <a:EinstellungenAnsicht x:Name="Einstellungen" DataContext="{Binding Einstellungen}" />
+                <a:HilfeAnsicht x:Name="Hilfe" DataContext="{Binding Hilfe}" />
+            </Grid>
+        </DockPanel>
+    </Grid>
+</Window>

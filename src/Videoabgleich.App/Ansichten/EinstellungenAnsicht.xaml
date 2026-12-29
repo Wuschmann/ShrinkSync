@@ -1,0 +1,211 @@
+<UserControl x:Class="Videoabgleich.App.Ansichten.EinstellungenAnsicht"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Videoabgleich.App">
+    <UserControl.Resources>
+        <Style x:Key="Abschnitt" TargetType="Border" BasedOn="{StaticResource Flaeche}">
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style x:Key="Abschnittstitel" TargetType="TextBlock" BasedOn="{StaticResource Ueberschrift}">
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <Button Content="{app:L 'Save', 'Speichern'}" Tag="&#xE74E;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding SpeichernCommand}" Style="{DynamicResource AccentButtonStyle}" Padding="14,7" />
+            <TextBlock Text="{Binding Meldung}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid Margin="0,0,12,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel>
+                    <TextBlock Text="{app:L 'This computer only', 'Nur dieser Rechner'}" FontSize="17" FontWeight="SemiBold" Margin="4,0,0,8" />
+                    <Border Style="{StaticResource Abschnitt}">
+                        <StackPanel>
+                            <TextBlock Text="{app:L 'Libraries', 'Bibliotheken'}" Style="{StaticResource Abschnittstitel}" />
+                            <RadioButton GroupName="Betriebsart" IsChecked="{Binding NurKonvertieren}" Margin="0,0,0,4" AutomationProperties.Name="{app:L 'Convert a library', 'Bibliothek konvertieren'}">
+                                <TextBlock TextWrapping="Wrap"><Run Text="{app:L 'Convert only', 'Nur konvertieren'}" FontWeight="SemiBold" /><Run Text="{app:L ', there is one library', ', es gibt eine Bibliothek'}" /></TextBlock>
+                            </RadioButton>
+                            <RadioButton GroupName="Betriebsart" IsChecked="{Binding AuchAbgleichen}" Margin="0,0,0,8" AutomationProperties.Name="{app:L 'Compare two libraries', 'Zwei Bibliotheken abgleichen'}">
+                                <TextBlock TextWrapping="Wrap"><Run Text="{app:L 'Compare and convert', 'Abgleichen und konvertieren'}" FontWeight="SemiBold" /><Run Text="{app:L ', D2 follows D1', ', D2 folgt D1'}" /></TextBlock>
+                            </RadioButton>
+                            <TextBlock Style="{StaticResource Leise}" TextWrapping="Wrap" Margin="0,0,0,12"
+                                       Text="{app:L 'Switching changes no files. Afterwards the app scans again.', 'Umstellen ändert keine Dateien. Danach liest die App neu ein.'}" />
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{Binding TitelD1}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="" Tag="&#xE838;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding WaehleCommand}" CommandParameter="D1" Margin="6,0,0,0" AutomationProperties.Name="{app:L 'Choose folder D1', 'Ordner D1 wählen'}" />
+                                    <TextBox Text="{Binding PfadD1}" AutomationProperties.Name="{app:L 'Folder D1', 'Ordner D1'}" />
+                                </DockPanel>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{Binding TitelD2}" Visibility="{Binding AuchAbgleichen, Converter={StaticResource Sichtbar}}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="" Tag="&#xE838;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding WaehleCommand}" CommandParameter="D2" Margin="6,0,0,0" AutomationProperties.Name="{app:L 'Choose folder D2', 'Ordner D2 wählen'}" />
+                                    <TextBox Text="{Binding PfadD2}" AutomationProperties.Name="{app:L 'Folder D2', 'Ordner D2'}" />
+                                </DockPanel>
+                            </HeaderedContentControl>
+                            <CheckBox IsChecked="{Binding DieserRechner.ZuWenigGespartAusblenden}" Margin="0,4,0,0" AutomationProperties.Name="{app:L 'Hide too little saved', 'Zu wenig gespart ausblenden'}">
+                                <TextBlock Text="{app:L 'Hide files that have already saved too little', 'Dateien ausblenden, die schon zu wenig gespart haben'}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock Style="{StaticResource Leise}" TextWrapping="Wrap" Margin="28,0,0,0"
+                                       Text="{app:L 'Only in the library list, nothing changes in the files. If you choose a more economical quality level than in the attempt, they reappear as candidates.', 'Nur in der Liste der Bibliothek, an den Dateien ändert sich nichts. Wählst du eine sparsamere Qualitätsstufe als beim Versuch, erscheinen sie wieder als Kandidat.'}" />
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Language', 'Sprache'}" Margin="0,12,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <ComboBox ItemsSource="{Binding SprachWahl}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding DieserRechner.Sprache}"
+                                              Width="180" AutomationProperties.Name="{app:L 'Language', 'Sprache'}" />
+                                    <TextBlock Style="{StaticResource Leise}" Text="{app:L 'Takes effect after a restart.', 'Gilt nach einem Neustart.'}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                </StackPanel>
+                            </HeaderedContentControl>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Abschnitt}">
+                        <StackPanel>
+                            <TextBlock Text="{app:L 'Converting on this computer', 'Konvertieren auf diesem Rechner'}" Style="{StaticResource Abschnittstitel}" />
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Graphics card', 'Grafikkarte'}">
+                                <ComboBox ItemsSource="{Binding Grafikkarten}" SelectedItem="{Binding DieserRechner.Grafikkarte}" Width="180"
+                                          HorizontalAlignment="Left" AutomationProperties.Name="{app:L 'Graphics card', 'Grafikkarte'}" />
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Simultaneously on the GPU', 'Gleichzeitig auf der GPU'}">
+                                <TextBox Style="{StaticResource Zahl}" Text="{Binding GpuPlaetze}" AutomationProperties.Name="{app:L 'GPU slots', 'GPU-Plätze'}" />
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Simultaneously on the CPU', 'Gleichzeitig auf der CPU'}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBox Style="{StaticResource Zahl}" Text="{Binding DieserRechner.CpuPlaetze}" AutomationProperties.Name="{app:L 'CPU slots', 'CPU-Plätze'}" />
+                                    <CheckBox IsChecked="{Binding CpuNurDynamischesHdr}" IsEnabled="{Binding HatGpuPlaetze}" Margin="14,0,0,0" VerticalAlignment="Center"
+                                              Content="{app:L 'Only Dolby Vision and HDR10+', 'Nur Dolby Vision und HDR10+'}" ToolTipService.ShowOnDisabled="True"
+                                              ToolTip="{app:L 'The graphics card does everything else. The number says how many of these files run at the same time, one is enough for 4K. Needs at least one slot on the GPU.', 'Alles andere macht die Grafikkarte. Die Zahl sagt, wie viele dieser Dateien gleichzeitig laufen, bei 4K genügt eine. Braucht mindestens einen Platz auf der GPU.'}" />
+                                </StackPanel>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Cache', 'Zwischenspeicher'}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="" Tag="&#xE838;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding WaehleCommand}" CommandParameter="Zwischenspeicher" Margin="6,0,0,0" AutomationProperties.Name="{app:L 'Choose cache', 'Zwischenspeicher wählen'}" />
+                                    <TextBox Text="{Binding DieserRechner.Zwischenspeicher}" ToolTip="{app:L 'Empty: folder for temporary files', 'Leer: Ordner für temporäre Dateien'}" AutomationProperties.Name="{app:L 'Cache', 'Zwischenspeicher'}" />
+                                </DockPanel>
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Keep free there, in GB', 'Dort frei lassen, in GB'}">
+                                <TextBox Style="{StaticResource Zahl}" Text="{Binding DieserRechner.ReserveGb}" AutomationProperties.Name="{app:L 'Reserve in GB', 'Reserve in GB'}" />
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Files read at the same time', 'Dateien gleichzeitig lesen'}">
+                                <TextBox Style="{StaticResource Zahl}" Text="{Binding DieserRechner.FfprobeParallel}" AutomationProperties.Name="{app:L 'Files read at the same time', 'Dateien gleichzeitig lesen'}" />
+                            </HeaderedContentControl>
+                            <CheckBox IsChecked="{Binding DieserRechner.WachBleiben}" Margin="0,4,0,0" AutomationProperties.Name="{app:L 'Do not sleep while working', 'Während der Arbeit nicht in den Ruhezustand'}">
+                                <TextBlock TextWrapping="Wrap" Text="{app:L 'Do not let the computer sleep while ShrinkSync is working. The screen may still turn off.', 'Den Rechner nicht in den Ruhezustand gehen lassen, solange ShrinkSync arbeitet. Der Bildschirm darf trotzdem ausgehen.'}" />
+                            </CheckBox>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Abschnitt}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,10">
+                                <Button DockPanel.Dock="Right" Content="{app:L 'Search again', 'Erneut suchen'}" Command="{Binding SucheWerkzeugeCommand}" />
+                                <Button DockPanel.Dock="Right" Content="{app:L 'Install missing', 'Fehlende installieren'}" Tag="&#xE896;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding InstallierenCommand}" Margin="0,0,8,0"
+                                        Style="{DynamicResource AccentButtonStyle}" Visibility="{Binding KannInstallieren, Converter={StaticResource Sichtbar}}" />
+                                <TextBlock Text="{app:L 'Tools', 'Werkzeuge'}" Style="{StaticResource Ueberschrift}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding Werkzeuge}" ItemTemplate="{StaticResource Werkzeug}" Focusable="False" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="{app:L 'For all computers', 'Für alle Rechner'}" FontSize="17" FontWeight="SemiBold" Margin="4,0,0,8" />
+                    <Border Style="{StaticResource Abschnitt}">
+                        <StackPanel>
+                            <TextBlock Text="{app:L 'Quality and savings', 'Qualität und Ersparnis'}" Style="{StaticResource Abschnittstitel}" />
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Quality level', 'Qualitätsstufe'}">
+                                <ComboBox ItemsSource="{Binding Gemeinsam.Qualitaetsstufen}" DisplayMemberPath="Name" SelectedValuePath="Name"
+                                          SelectedValue="{Binding Stufe}" Width="180" HorizontalAlignment="Left" AutomationProperties.Name="{app:L 'Quality level', 'Qualitätsstufe'}" />
+                            </HeaderedContentControl>
+                            <TextBlock Text="{Binding StufenText}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                            <TextBlock Style="{StaticResource Leise}" TextWrapping="Wrap" Margin="0,0,0,10"
+                                       Text="{app:L 'If a file saved too little, that applies to this and all higher-quality levels. Only with a more economical level is it a candidate again.', 'Hat eine Datei zu wenig gespart, gilt das für diese und alle hochwertigeren Stufen. Erst mit einer sparsameren Stufe ist sie wieder Kandidat.'}" />
+                            <DataGrid Style="{StaticResource Tabelle}" ItemsSource="{Binding Gemeinsam.Qualitaetsstufen}" CanUserSortColumns="False"
+                                      Margin="0,0,0,10" AutomationProperties.Name="{app:L 'Values of the levels', 'Werte der Stufen'}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{app:L 'Level', 'Stufe'}" Binding="{Binding Name, Mode=OneTime}" Width="*" />
+                                    <DataGridTextColumn Header="x265 CRF" Binding="{Binding Crf, Mode=OneTime}" Width="80" ElementStyle="{StaticResource Rechts}" HeaderStyle="{StaticResource KopfRechts}" />
+                                    <DataGridTextColumn Header="Nvidia CQ" Binding="{Binding CqNvidia, Mode=OneTime}" Width="85" ElementStyle="{StaticResource Rechts}" HeaderStyle="{StaticResource KopfRechts}" />
+                                    <DataGridTextColumn Header="AMD CQ" Binding="{Binding CqAmd, Mode=OneTime}" Width="75" ElementStyle="{StaticResource Rechts}" HeaderStyle="{StaticResource KopfRechts}" />
+                                    <DataGridTextColumn Header="{app:L 'expected bpp', 'erwartete bpp'}" Binding="{Binding ErwarteteBpp, Mode=OneTime, StringFormat=N3}" Width="105" ElementStyle="{StaticResource Rechts}" HeaderStyle="{StaticResource KopfRechts}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Minimum savings in %', 'Mindestersparnis in %'}"
+                                                    ToolTip="{app:L 'If a result saves less, the original stays. At 0 % it only must not get larger. If you lower the value, previously discarded files are candidates again. For single files this also works with “Convert anyway”.', 'Spart ein Ergebnis weniger, bleibt das Original. Bei 0 % darf es nur nicht größer werden. Setzt du den Wert herunter, sind früher verworfene Dateien wieder Kandidaten. Für einzelne Dateien geht das auch mit „Trotzdem konvertieren“.'}">
+                                <TextBox Style="{StaticResource Zahl}" Text="{Binding Gemeinsam.MindestersparnisProzent}" AutomationProperties.Name="{app:L 'Minimum savings in percent', 'Mindestersparnis in Prozent'}" />
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="HDR">
+                                <ComboBox ItemsSource="{Binding HdrWahl}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                                          SelectedValue="{Binding Gemeinsam.HdrModus}" Width="330" HorizontalAlignment="Left" AutomationProperties.Name="HDR" />
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Dolby Vision and HDR10+', 'Dolby Vision und HDR10+'}">
+                                <ComboBox ItemsSource="{Binding DynamischesHdrWahl}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                                          SelectedValue="{Binding Gemeinsam.DynamischesHdr}" IsEnabled="{Binding DynamischesHdrFrei}" Width="330" HorizontalAlignment="Left" AutomationProperties.Name="{app:L 'Dolby Vision and HDR10+', 'Dolby Vision und HDR10+'}" />
+                            </HeaderedContentControl>
+                            <TextBlock Text="{app:L 'Set by “Only Dolby Vision and HDR10+” for the CPU. Applies to all computers using this library.', 'Festgelegt durch „Nur Dolby Vision und HDR10+“ bei der CPU. Gilt für alle Rechner an dieser Bibliothek.'}" Style="{StaticResource Leise}" TextWrapping="Wrap"
+                                       Visibility="{Binding CpuNurDynamischesHdr, Converter={StaticResource Sichtbar}}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Abschnitt}">
+                        <StackPanel>
+                            <TextBlock Text="{app:L 'Check and replace', 'Prüfen und ersetzen'}" Style="{StaticResource Abschnittstitel}" />
+                            <CheckBox IsChecked="{Binding Gemeinsam.GleichErsetzen}" Margin="0,0,0,8">
+                                <TextBlock Text="{app:L 'Replace originals right away if the result has no findings', 'Originale gleich ersetzen, wenn das Ergebnis ohne Befund ist'}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <CheckBox IsChecked="{Binding Gemeinsam.DynamischesHdrVorlegen}" Margin="0,0,0,10">
+                                <TextBlock Text="{app:L 'Always present a loss of Dolby Vision or HDR10+ for decision', 'Verlust von Dolby Vision oder HDR10+ immer zur Entscheidung vorlegen'}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <CheckBox IsChecked="{Binding Gemeinsam.BildqualitaetPruefen}" Margin="0,0,0,4" AutomationProperties.Name="{app:L 'Check picture quality', 'Bildqualität prüfen'}">
+                                <TextBlock Text="{app:L 'Check picture quality after converting', 'Bildqualität nach dem Konvertieren prüfen'}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock Style="{StaticResource Leise}" TextWrapping="Wrap" Margin="28,0,0,10"
+                                       Text="{app:L 'The app compares the result with the original at five points and rates it under “Done” as very good, good or have a look. This is only a hint, the original is replaced anyway and stays in the backup. There is no suitable measuring method (VMAF) for HDR.', 'Die App vergleicht das Ergebnis an fünf Stellen mit dem Original und bewertet es unter „Erledigt“ mit sehr gut, gut oder ansehen. Das ist nur ein Hinweis, das Original wird trotzdem ersetzt und liegt in der Sicherung. Für HDR gibt es kein passendes Messverfahren (VMAF).'}" />
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Test playback, per point in s', 'Probe abspielen, je Stelle in s'}">
+                                <TextBox Style="{StaticResource Zahl}" Text="{Binding Gemeinsam.DekodierprobeSek}" AutomationProperties.Name="{app:L 'Decode test in seconds', 'Dekodierprobe in Sekunden'}"
+                                         ToolTip="{app:L 'Start, middle and end of the result. 0 = off.', 'Anfang, Mitte und Ende des Ergebnisses. 0 = aus.'}" />
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Duration may differ, in s', 'Laufzeit darf abweichen, in s'}">
+                                <TextBox Style="{StaticResource Zahl}" Text="{Binding Gemeinsam.LaufzeitToleranzSek}" AutomationProperties.Name="{app:L 'Duration tolerance in seconds', 'Laufzeittoleranz in Sekunden'}" />
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'or in %, the larger value applies', 'oder in %, der größere Wert gilt'}">
+                                <TextBox Style="{StaticResource Zahl}" Text="{Binding Gemeinsam.LaufzeitToleranzProzent}" AutomationProperties.Name="{app:L 'Duration tolerance in percent', 'Laufzeittoleranz in Prozent'}" />
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Keep replaced originals, in days', 'Ersetzte Originale aufbewahren, in Tagen'}">
+                                <TextBox Style="{StaticResource Zahl}" Text="{Binding Gemeinsam.SicherungTage}" AutomationProperties.Name="{app:L 'Keep for days', 'Aufbewahren in Tagen'}" />
+                            </HeaderedContentControl>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Abschnitt}">
+                        <StackPanel>
+                            <TextBlock Text="{app:L 'Subtitles', 'Untertitel'}" Style="{StaticResource Abschnittstitel}" />
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Hint when they are missing for an audio track', 'Hinweis, wenn sie zu einer Tonspur fehlen'}">
+                                <ComboBox ItemsSource="{Binding UntertitelWahl}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                                          SelectedValue="{Binding Gemeinsam.UntertitelAusnahmen}" Width="330" HorizontalAlignment="Left" AutomationProperties.Name="{app:L 'Hint about missing subtitles', 'Hinweis auf fehlende Untertitel'}" />
+                            </HeaderedContentControl>
+                            <TextBlock Text="{app:L 'For information only. The hint changes nothing about the file\'s status or the converting.', 'Nur zur Information. Am Stand der Datei und am Konvertieren ändert der Hinweis nichts.'}" Style="{StaticResource Leise}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Abschnitt}">
+                        <StackPanel>
+                            <TextBlock Text="{app:L 'What does not belong to the collection', 'Was nicht zum Bestand gehört'}" Style="{StaticResource Abschnittstitel}" />
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{Binding ArbeitsordnerTitel}">
+                                <TextBox Text="{Binding Arbeitsordner}" AcceptsReturn="True" MinLines="3" AutomationProperties.Name="{app:L 'Work folders', 'Arbeitsordner'}"
+                                         ToolTip="{app:L 'One per line. The app skips these folders when scanning. Its own folder ShrinkSync is always included.', 'Einer je Zeile. Diese Ordner lässt die App beim Einlesen aus. Ihr eigener Ordner ShrinkSync zählt immer dazu.'}" />
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'System folders, at any depth', 'Systemordner, in jeder Tiefe'}">
+                                <TextBox Text="{Binding Systemordner}" AcceptsReturn="True" MinLines="4" MaxLines="8" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{app:L 'System folders', 'Systemordner'}" />
+                            </HeaderedContentControl>
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Count as video', 'Als Video gelten'}">
+                                <TextBox Text="{Binding Dateiendungen}" TextWrapping="Wrap" AutomationProperties.Name="{app:L 'File extensions', 'Dateiendungen'}" />
+                            </HeaderedContentControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

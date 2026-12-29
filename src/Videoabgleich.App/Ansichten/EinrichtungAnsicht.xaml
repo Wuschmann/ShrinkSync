@@ -1,0 +1,210 @@
+<UserControl x:Class="Videoabgleich.App.Ansichten.EinrichtungAnsicht"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Videoabgleich.App">
+    <UserControl.Resources>
+        <Style x:Key="Schritt" TargetType="Border" BasedOn="{StaticResource Flaeche}">
+            <Setter Property="Padding" Value="20,16" />
+            <Setter Property="Margin" Value="0,0,0,14" />
+        </Style>
+        <Style x:Key="Erklaerung" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+        <Style x:Key="Tipp" TargetType="TextBlock" BasedOn="{StaticResource Leise}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <!-- Zurück und Weiter bleiben an derselben Stelle -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" MaxWidth="820">
+            <Button DockPanel.Dock="Right" Content="{app:L 'Next', 'Weiter'}" Tag="&#xE72A;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding WeiterCommand}"
+                    Style="{DynamicResource AccentButtonStyle}" Padding="18,7" Visibility="{Binding HatWeiter, Converter={StaticResource Sichtbar}}" />
+            <Button DockPanel.Dock="Right" Content="{app:L 'Back', 'Zurück'}" Tag="&#xE72B;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding ZurueckCommand}" Margin="0,0,8,0" Padding="14,7" />
+            <TextBlock Text="{Binding E.Meldung}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="820" Margin="0,4,0,0">
+                <TextBlock Text="{Binding Titel}" FontSize="26" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Einleitung}" Style="{StaticResource Erklaerung}" FontSize="14" Margin="0,4,0,12" />
+                <ListBox Style="{StaticResource Reiterleiste}" ItemsSource="{Binding Schritte, Mode=OneTime}" SelectedIndex="{Binding SchrittNummer}" Margin="0,0,0,14"
+                         AutomationProperties.Name="{app:L 'Steps', 'Schritte'}" />
+
+                <!-- 1 Betriebsart -->
+                <Border Visibility="{Binding IstBetriebsart, Converter={StaticResource Sichtbar}}">
+                <StackPanel DataContext="{Binding E}">
+                    <TextBlock Text="{app:L 'What would you like to do?', 'Was möchtest du tun?'}" Style="{StaticResource Ueberschrift}" Margin="0,0,0,10" />
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <RadioButton Style="{StaticResource Karte}" IsChecked="{Binding NurKonvertieren}" AutomationProperties.Name="{app:L 'Convert a library', 'Bibliothek konvertieren'}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <TextBlock Text="&#xE8F1;" Style="{StaticResource Kartenzeichen}" />
+                                    <TextBlock Text="&#xE72A;" Style="{StaticResource Kartenpfeil}" />
+                                    <TextBlock Text="&#xE73F;" Style="{StaticResource Kartenzeichen}" FontSize="28" />
+                                </StackPanel>
+                                <TextBlock Text="{app:L 'Convert a library', 'Bibliothek konvertieren'}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                           Text="{app:L 'Your films and series are in one place, for example on a NAS or a USB drive. ShrinkSync converts them to HEVC and so saves space.', 'Deine Filme und Serien liegen an einer Stelle, etwa auf einem NAS oder einer USB-Festplatte. ShrinkSync wandelt sie nach HEVC um und spart so Platz.'}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton Grid.Column="2" Style="{StaticResource Karte}" IsChecked="{Binding AuchAbgleichen}" AutomationProperties.Name="{app:L 'Compare two libraries', 'Zwei Bibliotheken abgleichen'}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <TextBlock Text="&#xE8F1;" Style="{StaticResource Kartenzeichen}" />
+                                    <TextBlock Text="&#xE8AB;" Style="{StaticResource Kartenpfeil}" />
+                                    <TextBlock Text="&#xE8F1;" Style="{StaticResource Kartenzeichen}" />
+                                </StackPanel>
+                                <TextBlock Text="{app:L 'Compare two libraries', 'Zwei Bibliotheken abgleichen'}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                           Text="{app:L 'You also keep a backup, for example on a second NAS or an external drive. ShrinkSync converts as well and keeps both in step.', 'Du hast zusätzlich eine Sicherung, etwa auf einem zweiten NAS oder einer externen Festplatte. ShrinkSync konvertiert ebenso und hält beide auf demselben Stand.'}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </Grid>
+                    <TextBlock Style="{StaticResource Tipp}" Text="{app:L 'Is the backup drive only connected now and then? Choose “Compare two libraries” anyway. If it is missing, ShrinkSync asks whether to work on the collection alone, and the next comparison catches up.', 'Ist die Sicherungsplatte nur ab und zu angeschlossen? Wähle trotzdem „Zwei Bibliotheken abgleichen“. Fehlt sie, fragt ShrinkSync, ob es nur die Sammlung bearbeiten soll, und der nächste Abgleich holt den Rest nach.'}" />
+                    <TextBlock Style="{StaticResource Tipp}" Text="{app:L 'You can change this later at any time, it does not change any files.', 'Du kannst das später jederzeit ändern, dabei ändern sich keine Dateien.'}" />
+                </StackPanel>
+                </Border>
+
+                <!-- 2 Bibliotheken -->
+                <Border Visibility="{Binding IstBibliotheken, Converter={StaticResource Sichtbar}}">
+                <StackPanel DataContext="{Binding E}">
+                    <TextBlock Text="{app:L 'Where are your videos?', 'Wo liegen deine Videos?'}" Style="{StaticResource Ueberschrift}" Margin="0,0,0,10" />
+                    <TextBlock Style="{StaticResource Tipp}" Text="{app:L 'First choose what you want to do in step 1.', 'Wähle zuerst in Schritt 1, was du tun möchtest.'}"
+                               Visibility="{Binding OhneBetriebsart, Converter={StaticResource Sichtbar}}" />
+                    <Border Style="{StaticResource Schritt}" Visibility="{Binding IstGewaehlt, Converter={StaticResource Sichtbar}}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding TitelD1, Mode=OneWay}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="{app:L 'Choose', 'Wählen'}" Tag="&#xE838;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding WaehleCommand}" CommandParameter="D1" Margin="10,0,0,0" />
+                                <TextBox Text="{Binding PfadD1}" AutomationProperties.Name="{app:L 'Folder D1', 'Ordner D1'}" />
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Tipp}" Margin="0,4,0,0" Visibility="{Binding AuchAbgleichen, Converter={StaticResource Sichtbar}}"
+                                       Text="{app:L 'Your collection. Its folder structure applies, D2 is arranged the same way.', 'Deine Sammlung. Ihre Ordnerstruktur gilt, D2 wird genauso geordnet.'}" />
+                            <StackPanel Margin="0,14,0,0" Visibility="{Binding AuchAbgleichen, Converter={StaticResource Sichtbar}}">
+                                <TextBlock Text="{Binding TitelD2, Mode=OneWay}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="{app:L 'Choose', 'Wählen'}" Tag="&#xE838;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding WaehleCommand}" CommandParameter="D2" Margin="10,0,0,0" />
+                                    <TextBox Text="{Binding PfadD2}" AutomationProperties.Name="{app:L 'Folder D2', 'Ordner D2'}" />
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Tipp}" Margin="0,4,0,0" Text="{app:L 'The backup. What is missing there is copied over, nothing is deleted.', 'Die Sicherung. Was dort fehlt, wird hinüberkopiert, gelöscht wird nichts.'}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource Tipp}" Text="{app:L 'ShrinkSync creates a folder named ShrinkSync in each library. Replaced originals wait there as a backup until you delete them.', 'ShrinkSync legt in jeder Bibliothek einen Ordner ShrinkSync an. Ersetzte Originale warten dort als Sicherung, bis du sie löschst.'}" />
+                </StackPanel>
+                </Border>
+
+                <!-- 3 Werkzeuge -->
+                <Border Visibility="{Binding IstWerkzeuge, Converter={StaticResource Sichtbar}}">
+                <StackPanel DataContext="{Binding E}">
+                    <TextBlock Text="{app:L 'Tools', 'Werkzeuge'}" Style="{StaticResource Ueberschrift}" Margin="0,0,0,10" />
+                    <TextBlock Style="{StaticResource Erklaerung}" Text="{app:L 'ShrinkSync uses three free programs. It does not bring them along, but can install missing ones for you with winget.', 'ShrinkSync nutzt drei freie Programme. Es bringt sie nicht mit, kann fehlende aber für dich mit winget installieren.'}" />
+                    <Border Style="{StaticResource Schritt}">
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding Werkzeuge}" ItemTemplate="{StaticResource Werkzeug}" Focusable="False" />
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <Button Content="{app:L 'Install missing', 'Fehlende installieren'}" Tag="&#xE896;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding InstallierenCommand}" Margin="0,0,8,0"
+                                        Style="{DynamicResource AccentButtonStyle}" Visibility="{Binding KannInstallieren, Converter={StaticResource Sichtbar}}" />
+                                <Button Content="{app:L 'Search again', 'Erneut suchen'}" Command="{Binding SucheWerkzeugeCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                </Border>
+
+                <!-- 4 Grafikkarte -->
+                <StackPanel Visibility="{Binding IstGrafikkarte, Converter={StaticResource Sichtbar}}">
+                    <TextBlock Text="{app:L 'Graphics card', 'Grafikkarte'}" Style="{StaticResource Ueberschrift}" Margin="0,0,0,10" />
+                    <TextBlock Style="{StaticResource Erklaerung}" Text="{app:L 'The graphics card converts many times faster than the CPU. ShrinkSync works with NVIDIA and AMD cards.', 'Die Grafikkarte konvertiert ein Vielfaches schneller als die CPU. ShrinkSync arbeitet mit Karten von NVIDIA und AMD.'}" />
+                    <Border Style="{StaticResource Schritt}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Karten}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'Your graphics card', 'Deine Grafikkarte'}">
+                                <ComboBox ItemsSource="{Binding KartenWahl, Mode=OneTime}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Karte}" Width="330"
+                                          HorizontalAlignment="Left" AutomationProperties.Name="{app:L 'Your graphics card', 'Deine Grafikkarte'}" />
+                            </HeaderedContentControl>
+                            <TextBlock Text="{Binding KartenHinweis}" Style="{StaticResource NurMitInhalt}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <TextBlock Text="{Binding Encoder}" Style="{StaticResource NurMitInhalt}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <StackPanel Visibility="{Binding HatKarte, Converter={StaticResource Sichtbar}}">
+                                <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'At the same time on the card', 'Gleichzeitig auf der Karte'}">
+                                    <TextBox Style="{StaticResource Zahl}" Text="{Binding GpuPlaetze}" AutomationProperties.Name="{app:L 'GPU slots', 'GPU-Plätze'}" />
+                                </HeaderedContentControl>
+                                <TextBlock Style="{StaticResource Tipp}" Text="{app:L 'As many as the card has encoders, 2 fits most. Too many does no harm, they then share the encoders. How many your card has is shown in the table from NVIDIA or by a web search.', 'So viele, wie die Karte Encoder hat, 2 passt für die meisten. Zu viele schaden nicht, sie teilen sich dann die Encoder. Wie viele deine Karte hat, zeigt die Tabelle von NVIDIA oder eine Suche im Netz.'}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
+                                    <Button Content="{app:L 'NVIDIA table', 'Tabelle von NVIDIA'}" Tag="&#xE8A7;" ContentTemplate="{StaticResource MitSymbol}" Margin="0,0,8,0"
+                                            Command="{Binding Haupt.OeffneSeiteCommand}" CommandParameter="{Binding Tabelle, Mode=OneTime}" ToolTip="{Binding Tabelle, Mode=OneTime}"
+                                            Visibility="{Binding IstNvidia, Converter={StaticResource Sichtbar}}" />
+                                    <Button Content="{app:L 'Search the web', 'Im Netz suchen'}" Tag="&#xE721;" ContentTemplate="{StaticResource MitSymbol}"
+                                            Command="{Binding Haupt.OeffneSeiteCommand}" CommandParameter="{Binding Suche}" ToolTip="{Binding Suche}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <HeaderedContentControl Style="{StaticResource Feld}" Header="{app:L 'At the same time on the CPU', 'Gleichzeitig auf der CPU'}">
+                                <TextBox Style="{StaticResource Zahl}" Text="{Binding CpuPlaetze}" AutomationProperties.Name="{app:L 'CPU slots', 'CPU-Plätze'}" />
+                            </HeaderedContentControl>
+                            <TextBlock Style="{StaticResource Tipp}" Text="{app:L '0 = the CPU does not convert. It is many times slower, even a fast CPU often needs hours for one film. Without a suitable graphics card, 1 is enough.', '0 = die CPU konvertiert nicht. Sie ist ein Vielfaches langsamer, selbst eine schnelle CPU braucht für einen Film oft Stunden. Ohne passende Grafikkarte genügt 1.'}" />
+                            <CheckBox IsChecked="{Binding E.DieserRechner.WachBleiben}" Margin="0,8,0,0" AutomationProperties.Name="{app:L 'Do not sleep while working', 'Während der Arbeit nicht in den Ruhezustand'}">
+                                <TextBlock TextWrapping="Wrap" Text="{app:L 'Do not let the computer sleep while ShrinkSync is working. The screen may still turn off.', 'Den Rechner nicht in den Ruhezustand gehen lassen, solange ShrinkSync arbeitet. Der Bildschirm darf trotzdem ausgehen.'}" />
+                            </CheckBox>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource Tipp}" Text="{app:L 'These values apply only to this computer. Several computers can work on the same library at the same time.', 'Diese Werte gelten nur für diesen Rechner. Mehrere Rechner können gleichzeitig an derselben Bibliothek arbeiten.'}" />
+                </StackPanel>
+
+                <!-- 5 Qualität -->
+                <StackPanel Visibility="{Binding IstQualitaet, Converter={StaticResource Sichtbar}}">
+                    <TextBlock Text="{app:L 'Quality', 'Qualität'}" Style="{StaticResource Ueberschrift}" Margin="0,0,0,10" />
+                    <TextBlock Style="{StaticResource Erklaerung}" Text="{app:L 'The higher the quality, the less is saved. If a file would save too little, it stays as it is.', 'Je höher die Qualität, desto weniger wird gespart. Würde eine Datei zu wenig sparen, bleibt sie, wie sie ist.'}" />
+                    <TextBlock Text="{Binding Vorhandene}" Style="{StaticResource NurMitInhalt}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <ListBox ItemsSource="{Binding Stufen, Mode=OneTime}" SelectedValuePath="Key" SelectedValue="{Binding Stufe}" Background="Transparent" BorderThickness="0" Margin="0,0,0,14"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{app:L 'Quality level', 'Qualitätsstufe'}">
+                        <!-- Feste Werte statt der Bindung an die Liste: Die findet sonst beim Wechsel des Farbschemas keine Liste, solange der Schritt verborgen ist. -->
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="VerticalContentAlignment" Value="Center" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="4,4">
+                                    <TextBlock Text="{Binding Key, Mode=OneTime}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Value, Mode=OneTime}" Style="{StaticResource Leise}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <Border Style="{StaticResource Schritt}" DataContext="{Binding E}">
+                        <StackPanel>
+                            <TextBlock Text="{app:L 'Dolby Vision and HDR10+', 'Dolby Vision und HDR10+'}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                            <TextBlock Style="{StaticResource Tipp}" Text="{app:L 'Some 4K films carry extra brightness information. The graphics card loses it, the CPU keeps it but is very slow. Skipping is the safe choice.', 'Manche 4K-Filme tragen zusätzliche Helligkeitsangaben. Die Grafikkarte verliert sie, die CPU behält sie, ist aber sehr langsam. Überspringen ist die sichere Wahl.'}" />
+                            <ComboBox ItemsSource="{Binding DynamischesHdrWahl}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Gemeinsam.DynamischesHdr}"
+                                      IsEnabled="{Binding DynamischesHdrFrei}" Width="330" HorizontalAlignment="Left" AutomationProperties.Name="{app:L 'Dolby Vision and HDR10+', 'Dolby Vision und HDR10+'}" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource Tipp}" Text="{app:L 'All other values are in Settings. The defaults fit most collections.', 'Alle übrigen Werte stehen in den Einstellungen. Die Vorgaben passen für die meisten Sammlungen.'}" />
+                </StackPanel>
+
+                <!-- 6 Fertig -->
+                <StackPanel Visibility="{Binding IstFertig, Converter={StaticResource Sichtbar}}">
+                    <TextBlock Text="{app:L 'Ready', 'Fertig'}" Style="{StaticResource Ueberschrift}" Margin="0,0,0,10" />
+                    <Border Style="{StaticResource Schritt}">
+                        <TextBlock Text="{Binding Zusammenfassung}" TextWrapping="Wrap" LineHeight="22" />
+                    </Border>
+                    <TextBlock Text="{app:L 'Good to know', 'Gut zu wissen'}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <TextBlock Style="{StaticResource Tipp}" Text="{app:L '• Scanning changes nothing. Before anything happens, ShrinkSync shows what it will do and asks.', '• Das Einlesen ändert nichts. Bevor etwas geschieht, zeigt ShrinkSync, was es tun wird, und fragt nach.'}" />
+                    <TextBlock Style="{StaticResource Tipp}" Text="{app:L '• Start with a small folder and look at the results under Queue, Done.', '• Fang mit einem kleinen Ordner an und sieh dir die Ergebnisse unter Warteschlange, Erledigt an.'}" />
+                    <TextBlock Style="{StaticResource Tipp}" Text="{app:L '• Replaced originals stay in the backup. The space is only freed when you delete them there.', '• Ersetzte Originale bleiben in der Sicherung. Der Platz wird erst frei, wenn du sie dort löschst.'}" />
+                    <TextBlock Style="{StaticResource Tipp}" Text="{app:L '• Help explains the steps and where everything is.', '• Die Hilfe erklärt die Schritte und wo was liegt.'}" Margin="0,0,0,14" />
+                    <Button Content="{Binding E.EinrichtenText}" Tag="&#xE72C;" ContentTemplate="{StaticResource MitSymbol}" Style="{DynamicResource AccentButtonStyle}"
+                            Command="{Binding FertigCommand}" HorizontalAlignment="Left" Padding="22,9" FontSize="14" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

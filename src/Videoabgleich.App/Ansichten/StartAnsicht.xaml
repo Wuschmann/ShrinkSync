@@ -1,0 +1,31 @@
+<UserControl x:Class="Videoabgleich.App.Ansichten.StartAnsicht"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Videoabgleich.App">
+    <Grid>
+        <!-- Eingerichtet, aber noch nicht eingelesen -->
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="460" Visibility="{Binding WartetAufAbgleich, Converter={StaticResource Sichtbar}}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,18">
+                <TextBlock Text="&#xE8F1;" Style="{StaticResource Kartenzeichen}" FontSize="52" />
+                <StackPanel Orientation="Horizontal" Visibility="{Binding HatD2, Converter={StaticResource Sichtbar}}">
+                    <TextBlock Text="&#xE8AB;" Style="{StaticResource Kartenpfeil}" FontSize="24" Margin="22,0" />
+                    <TextBlock Text="&#xE8F1;" Style="{StaticResource Kartenzeichen}" FontSize="52" />
+                </StackPanel>
+            </StackPanel>
+            <TextBlock Text="{Binding BereitTitel, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" TextAlignment="Center" />
+            <TextBlock TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,18" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding BereitText, Mode=OneWay}" />
+            <Button Content="{Binding EinlesenText}" Tag="&#xE72C;" ContentTemplate="{StaticResource MitSymbol}" Style="{DynamicResource AccentButtonStyle}"
+                    Command="{Binding AbgleichenCommand}" HorizontalAlignment="Center" Padding="22,9" FontSize="14" />
+        </StackPanel>
+
+        <!-- Noch nicht eingerichtet: Das erledigt der Assistent -->
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="460" Visibility="{Binding BrauchtEinrichtung, Converter={StaticResource Sichtbar}}">
+            <TextBlock Text="&#xE9D5;" Style="{StaticResource Kartenzeichen}" FontSize="52" HorizontalAlignment="Center" Margin="0,0,0,18" />
+            <TextBlock Text="{app:L 'Not set up yet', 'Noch nicht eingerichtet'}" FontSize="22" FontWeight="SemiBold" TextAlignment="Center" />
+            <TextBlock TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,18" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                       Text="{app:L 'A few steps tell ShrinkSync where your videos are and what this computer can do.', 'In ein paar Schritten erfährt ShrinkSync, wo deine Videos liegen und was dieser Rechner kann.'}" />
+            <Button Content="{app:L 'Set up', 'Einrichten'}" Tag="&#xE9D5;" ContentTemplate="{StaticResource MitSymbol}" Style="{DynamicResource AccentButtonStyle}"
+                    Command="{Binding ZeigeEinrichtungCommand}" HorizontalAlignment="Center" Padding="22,9" FontSize="14" />
+        </StackPanel>
+    </Grid>
+</UserControl>

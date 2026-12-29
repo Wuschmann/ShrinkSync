@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <DebugType>embedded</DebugType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Ohne Internet ist die Sicherheitsdatenbank von NuGet nicht erreichbar. Das soll den Bau nicht verhindern. -->
+    <WarningsNotAsErrors>NU1900</WarningsNotAsErrors>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <!-- Letzte Stelle: Fehler behoben. Mittlere: Neues. 1.0.0 ist die erste gründlich geprüfte Fassung. -->
+    <Version>0.18.1</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>ShrinkSync</Product>
+    <Company>P.Uschi</Company>
+    <Copyright>© 2026 P.Uschi, GPL-3.0</Copyright>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Texte der Oberfläche: L("Delete", "Löschen"), siehe Uebersetzung.cs -->
+    <Using Include="Videoabgleich.Kern.Uebersetzung" Static="true" />
+  </ItemGroup>
+</Project>

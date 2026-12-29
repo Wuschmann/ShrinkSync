@@ -1,0 +1,228 @@
+<UserControl x:Class="Videoabgleich.App.Ansichten.HilfeAnsicht"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Videoabgleich.App">
+    <UserControl.Resources>
+        <Style x:Key="Abschnitt" TargetType="Border" BasedOn="{StaticResource Flaeche}">
+            <Setter Property="Padding" Value="18,14" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style x:Key="Titel" TargetType="TextBlock" BasedOn="{StaticResource Ueberschrift}">
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+        <Style x:Key="Gross" TargetType="TextBlock" BasedOn="{StaticResource Zeichen}">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+        </Style>
+        <Style x:Key="Pfeil" TargetType="TextBlock" BasedOn="{StaticResource Zeichen}">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <!-- Kasten im Schaubild: Zeichen in Tag, Titel in Header, Text im Inhalt -->
+        <Style x:Key="Kasten" TargetType="HeaderedContentControl">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="HeaderedContentControl">
+                        <Border CornerRadius="6" Padding="12,10" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel>
+                                <TextBlock Text="{TemplateBinding Tag}" Style="{StaticResource Gross}" />
+                                <TextBlock Text="{TemplateBinding Header}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Leise}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="Absatz">
+            <TextBlock Text="{Binding Mode=OneTime}" TextWrapping="Wrap" Margin="0,0,0,8" />
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer x:Name="Rolle" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,12,0" MaxWidth="1180" HorizontalAlignment="Stretch">
+            <DockPanel Margin="4,0,0,10">
+                <Button DockPanel.Dock="Right" Content="{app:L 'Show short explanations again', 'Kurzerklärungen wieder einblenden'}" Command="{Binding Haupt.KurztexteEinblendenCommand}"
+                        Visibility="{Binding Haupt.HatAusgeblendete, Converter={StaticResource Sichtbar}}" />
+                <TextBlock VerticalAlignment="Center">
+                    <Run Text="{app:L 'How it works', 'So funktioniert es'}" FontSize="18" FontWeight="SemiBold" /><Run Text="   " /><Run Text="{Binding Haupt.BetriebsartText, Mode=OneWay}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </TextBlock>
+            </DockPanel>
+
+            <Border Style="{StaticResource Abschnitt}">
+                <StackPanel>
+                    <TextBlock Text="{app:L 'What it is about', 'Worum es geht'}" Style="{StaticResource Titel}" />
+                    <ItemsControl ItemsSource="{Binding Worum, Mode=OneWay}" ItemTemplate="{StaticResource Absatz}" Focusable="False" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Abschnitt}">
+                <StackPanel>
+                    <TextBlock Text="{app:L 'The steps', 'Der Ablauf'}" Style="{StaticResource Titel}" />
+                    <ItemsControl ItemsSource="{Binding Schritte, Mode=OneWay}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,0,0,10">
+                                    <TextBlock Text="{Binding Nummer, Mode=OneTime}" FontSize="16" FontWeight="SemiBold" Width="24" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <ContentPresenter Content="{Binding Symbol, Mode=OneTime}" Width="30" VerticalAlignment="Top" Margin="0,3,0,0" />
+                                    <TextBlock Text="{Binding Titel, Mode=OneTime}" FontWeight="SemiBold" Width="130" Margin="0,2,0,0" />
+                                    <TextBlock Text="{Binding Erklaerung, Mode=OneTime}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource Leise}" TextWrapping="Wrap" Margin="24,0,0,0"
+                               Text="{app:L 'Above the library, a bar shows where you are and what makes sense next. It is only a suggestion, you decide the order.', 'Über der Bibliothek zeigt eine Leiste, wo du gerade stehst und was als Nächstes sinnvoll ist. Das ist nur ein Vorschlag, die Reihenfolge bestimmst du.'}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Abschnitt}">
+                <StackPanel>
+                    <TextBlock Text="{app:L 'The path of a file', 'Der Weg einer Datei'}" Style="{StaticResource Titel}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="36" />
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="36" />
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="36" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <HeaderedContentControl Style="{StaticResource Kasten}" Tag="&#xE8B2;" Header="Original" Content="{app:L 'Stays unchanged until a checked result is there.', 'Bleibt unverändert, bis ein geprüftes Ergebnis da ist.'}" />
+                        <TextBlock Grid.Column="1" Text="&#xE72A;" Style="{StaticResource Pfeil}" />
+                        <HeaderedContentControl Grid.Column="2" Style="{StaticResource Kasten}" Tag="&#xE73F;" Header="{app:L 'Convert', 'Konvertieren'}" Content="{app:L 'On the graphics card or the processor, to HEVC in 10 bit.', 'Auf der Grafikkarte oder dem Prozessor, nach HEVC in 10 Bit.'}" />
+                        <TextBlock Grid.Column="3" Text="&#xE72A;" Style="{StaticResource Pfeil}" />
+                        <HeaderedContentControl Grid.Column="4" Style="{StaticResource Kasten}" Tag="&#xE9D5;" Header="{app:L 'Check', 'Prüfen'}" Content="{app:L 'Duration, audio tracks, subtitles, picture quality and whether the file plays.', 'Laufzeit, Tonspuren, Untertitel, Bildqualität und ob sich die Datei abspielen lässt.'}" />
+                        <TextBlock Grid.Column="5" Text="&#xE72A;" Style="{StaticResource Pfeil}" />
+                        <HeaderedContentControl Grid.Column="6" Style="{StaticResource Kasten}" Tag="&#xE8AB;" Header="{app:L 'Replace', 'Ersetzen'}" Content="{Binding ErsetztText, Mode=OneWay}" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="&#xE74B;" Style="{StaticResource Pfeil}" />
+                        <TextBlock Grid.Row="1" Grid.Column="4" Text="&#xE74B;" Style="{StaticResource Pfeil}" />
+                        <TextBlock Grid.Row="1" Grid.Column="6" Text="&#xE74B;" Style="{StaticResource Pfeil}" />
+                        <HeaderedContentControl Grid.Row="2" Grid.Column="2" Style="{StaticResource Kasten}" Tag="&#xE893;" Header="{app:L 'Saves too little?', 'Spart zu wenig?'}" Content="{app:L 'The result is discarded, the original stays and counts as done with a note.', 'Das Ergebnis wird verworfen, das Original bleibt und gilt mit einem Vermerk als erledigt.'}" />
+                        <HeaderedContentControl Grid.Row="2" Grid.Column="4" Style="{StaticResource Kasten}" Tag="&#xE9CE;" Header="{app:L 'Something stood out?', 'Etwas aufgefallen?'}" Content="{app:L 'The original stays and you decide.', 'Das Original bleibt, und du entscheidest.'}" />
+                        <HeaderedContentControl Grid.Row="2" Grid.Column="6" Style="{StaticResource Kasten}" Tag="&#xE81C;" Header="{app:L 'Backup', 'Sicherung'}" Content="{Binding SicherungText, Mode=OneWay}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="3*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Abschnitt}">
+                    <StackPanel>
+                        <TextBlock Text="{app:L 'What the app never does on its own', 'Das tut die App nie von allein'}" Style="{StaticResource Titel}" />
+                        <ItemsControl ItemsSource="{Binding Nie, Mode=OneTime}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,9">
+                                        <TextBlock Text="&#xE711;" Style="{StaticResource Zeichen}" FontSize="13" Width="26" VerticalAlignment="Top" Margin="0,3,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="{Binding Mode=OneTime}" TextWrapping="Wrap" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Abschnitt}">
+                    <StackPanel>
+                        <TextBlock Text="{app:L 'Where things are', 'Wo was liegt'}" Style="{StaticResource Titel}" />
+                        <ItemsControl ItemsSource="{Binding Orte}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,10">
+                                        <Button DockPanel.Dock="Right" Content="{app:L 'Open', 'Öffnen'}" Tag="&#xE838;" ContentTemplate="{StaticResource MitSymbol}" VerticalAlignment="Center" Margin="12,0,0,0" IsEnabled="{Binding Vorhanden, Mode=OneTime}"
+                                                Command="{Binding DataContext.OrtOeffnenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        <StackPanel>
+                                            <TextBlock TextWrapping="Wrap">
+                                                <Run Text="{Binding Titel, Mode=OneTime}" FontWeight="SemiBold" /><Run Text=", " /><Run Text="{Binding Zweck, Mode=OneTime}" />
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding PfadText, Mode=OneTime}" Style="{StaticResource Leise}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Style="{StaticResource Abschnitt}">
+                <StackPanel>
+                    <TextBlock Text="{app:L 'What the symbols mean', 'Was die Zeichen bedeuten'}" Style="{StaticResource Titel}" />
+                    <ItemsControl ItemsSource="{Binding Zeichen, Mode=OneWay}" ItemTemplate="{StaticResource Zeichengruppe}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Abschnitt}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Content="{app:L 'Licenses of third-party components', 'Lizenzen fremder Bausteine'}" Tag="&#xE8A5;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding LizenzenOeffnenCommand}" />
+                        <Button DockPanel.Dock="Right" Content="{app:L 'New versions', 'Neue Versionen'}" Tag="&#xE896;" ContentTemplate="{StaticResource MitSymbol}" Margin="0,0,8,0"
+                                Command="{Binding Haupt.OeffneSeiteCommand}" CommandParameter="{Binding Releases, Mode=OneTime}" ToolTip="{Binding Releases, Mode=OneTime}" />
+                        <Button DockPanel.Dock="Right" Content="{app:L 'Copy details', 'Angaben kopieren'}" Tag="&#xE8C8;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding AngabenKopierenCommand}" Margin="0,0,8,0"
+                                ToolTip="{app:L 'Versions, Windows and graphics card for a bug report, without paths and file names', 'Versionen, Windows und Grafikkarte für eine Fehlermeldung, ohne Pfade und Dateinamen'}" />
+                        <TextBlock Text="{Binding UeberTitel, Mode=OneTime}" Style="{StaticResource Ueberschrift}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="28" />
+                            <ColumnDefinition Width="3*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{Binding UntertitelText, Mode=OneTime}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding VersionText, Mode=OneTime}" Margin="0,3,0,0" />
+                            <TextBlock Text="{Binding RechteText, Mode=OneTime}" TextWrapping="Wrap" Margin="0,3,0,14" />
+                            <TextBlock Text="{app:L 'Programs used', 'Verwendete Programme'}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding Helfer}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <Button DockPanel.Dock="Right" Content="{app:L 'Project page', 'Projektseite'}" Padding="8,2" ToolTip="{Binding Projektseite, Mode=OneTime}" CommandParameter="{Binding Projektseite, Mode=OneTime}"
+                                                    Command="{Binding DataContext.Haupt.OeffneSeiteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                            <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding Name, Mode=OneTime}" /> <Run Text="{Binding Version, Mode=OneTime}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                            </TextBlock>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{app:L 'New in this version', 'Neu in dieser Version'}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding Neues, Mode=OneTime}" Focusable="False" Margin="0,0,0,10">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock Text="•" Width="14" />
+                                            <TextBlock Text="{Binding Mode=OneTime}" TextWrapping="Wrap" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ItemsControl ItemsSource="{Binding Rechtliches, Mode=OneTime}" ItemTemplate="{StaticResource Absatz}" Focusable="False" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

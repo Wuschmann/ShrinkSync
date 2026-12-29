@@ -1,0 +1,186 @@
+<UserControl x:Class="Videoabgleich.App.Ansichten.WarteschlangeAnsicht"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Videoabgleich.App">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="4,0,0,8">
+            <Button DockPanel.Dock="Right" Content="{app:L 'Logs', 'Protokolle'}" Tag="&#xE8A5;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding ProtokolleOeffnenCommand}" Margin="8,0,0,0" />
+            <Button DockPanel.Dock="Right" Content="{Binding UmschaltText}" Tag="{Binding UmschaltZeichen}" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding UmschaltenCommand}"
+                    Style="{DynamicResource AccentButtonStyle}" Padding="14,7" ToolTipService.ShowOnDisabled="True"
+                    ToolTip="{app:L 'Starts with the waiting jobs. If it is already running: what is being converted is finished, after that nothing new starts.', 'Beginnt mit den wartenden Aufträgen. Läuft es schon: Was gerade konvertiert wird, wird fertig, danach startet nichts Neues.'}" />
+            <Button DockPanel.Dock="Right" Content="{app:L 'Cancel all', 'Alles abbrechen'}" Tag="&#xE711;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding AllesAbbrechenCommand}" Margin="0,0,8,0"
+                    ToolTip="{app:L 'Cancel running jobs immediately and empty the queue. You are asked first.', 'Laufendes sofort abbrechen und die Warteschlange leeren. Vorher kommt eine Rückfrage.'}" />
+            <TextBlock Text="{Binding StandText}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </DockPanel>
+        <Border DockPanel.Dock="Top" CornerRadius="5" Padding="10,6" Margin="0,0,0,8" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Stoerung}" Value="">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <DockPanel>
+                <TextBlock Text="&#xE7BA;" Style="{StaticResource Zeichen}" Margin="0,0,10,0" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                <TextBlock Text="{Binding Stoerung}" TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+
+        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Rechner}" Focusable="False" Margin="0,0,-8,0">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Flaeche}" Padding="14,10" Margin="0,0,8,0" MinHeight="96">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <TextBlock Text="&#xE977;" Style="{StaticResource Zeichen}" FontSize="18" Margin="0,0,10,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Text="{Binding Name, Mode=OneTime}" Style="{StaticResource Ueberschrift}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Beschreibung}" Style="{StaticResource Leise}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                            </StackPanel>
+                            <TextBlock Text="{app:L 'Nothing is running here right now.', 'Hier läuft gerade nichts.'}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Leise}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Plaetze.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <ItemsControl ItemsSource="{Binding Plaetze, Mode=OneTime}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="30" />
+                                                <ColumnDefinition />
+                                                <ColumnDefinition Width="60" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Zeichen}" Style="{StaticResource Zeichen}" FontSize="18" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding Ordner}">
+                                                    <Run Text="{Binding Datei, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Bezeichnung, Mode=OneWay}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                </TextBlock>
+                                                <ProgressBar Value="{Binding Prozent, Mode=OneWay}" Height="4" Margin="0,5" AutomationProperties.Name="{Binding Datei}" />
+                                                <WrapPanel>
+                                                    <TextBlock Text="{Binding Phase}" Style="{StaticResource Leise}" Margin="0,0,14,0" />
+                                                    <TextBlock Text="{Binding Tempo}" Style="{StaticResource Leise}" Margin="0,0,14,0" />
+                                                    <TextBlock Text="{Binding Rest}" Style="{StaticResource Leise}" />
+                                                </WrapPanel>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding Prozent, StringFormat={}{0:N0} %}" TextAlignment="Right" FontSize="15" />
+                                            <Button Grid.Column="3" Content="" Tag="&#xE711;" ContentTemplate="{StaticResource MitSymbol}" Padding="7,5" Margin="10,0,0,0" VerticalAlignment="Top" CommandParameter="{Binding}"
+                                                    Command="{Binding DataContext.AbbrechenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{app:L 'Cancel', 'Abbrechen'}" AutomationProperties.Name="{app:L 'Cancel', 'Abbrechen'}"
+                                                    Visibility="{Binding Eigener, Converter={StaticResource Sichtbar}}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Grid Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="1.35*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Flaeche}" Padding="4">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="8,4,4,6">
+                        <Button DockPanel.Dock="Right" Content="{app:L 'Remove', 'Entfernen'}" Tag="&#xE711;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding EntfernenCommand}" Margin="8,0,0,0" />
+                        <Button DockPanel.Dock="Right" Content="{app:L 'Next', 'Als Nächstes'}" Tag="&#xE74A;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding NachVornCommand}" />
+                        <TextBlock Text="{Binding WartendText}" Style="{StaticResource Ueberschrift}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <DataGrid Style="{StaticResource Tabelle}" ItemsSource="{Binding Wartende}" SelectedItem="{Binding Markiert}" CanUserSortColumns="False"
+                              AutomationProperties.Name="{app:L 'Waiting jobs', 'Wartende Aufträge'}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="36" CellStyle="{StaticResource Kastenzelle}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ContentPresenter Content="{Binding Symbol, Mode=OneTime}" HorizontalAlignment="Center" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="{app:L 'File', 'Datei'}" Width="3*" CellTemplate="{StaticResource DateiMitOrdner}" />
+                            <DataGridTemplateColumn Header="{app:L 'Task', 'Aufgabe'}" Width="2*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" ToolTip="{Binding Hinweis, Mode=OneTime}">
+                                            <TextBlock x:Name="Achtung" Text="&#xE7BA;" Style="{StaticResource Zeichen}" FontSize="13" Margin="0,0,6,0" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                            <TextBlock Text="{Binding Art, Mode=OneTime}" />
+                                        </StackPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Hinweis, Mode=OneTime}" Value="">
+                                                <Setter TargetName="Achtung" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{app:L 'Size', 'Größe'}" Binding="{Binding GroesseText, Mode=OneTime}" Width="76" ElementStyle="{StaticResource Rechts}" HeaderStyle="{StaticResource KopfRechts}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Flaeche}" Padding="4">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="8,4,4,6">
+                        <Button DockPanel.Dock="Right" Content="{app:L 'Clean up', 'Aufräumen'}" Command="{Binding AufraeumenCommand}" Margin="8,0,0,0" ToolTip="{app:L 'Empty the list, only on this computer. Files, backups and logs stay, open cases remain under Decisions.', 'Die Liste leeren, nur auf diesem Rechner. Dateien, Sicherungen und Protokolle bleiben, offene Fälle stehen weiter unter Entscheidungen.'}" />
+                        <Button DockPanel.Dock="Right" Content="{app:L 'Open folder', 'Ordner öffnen'}" Tag="&#xE838;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding OrdnerOeffnenCommand}" Margin="8,0,0,0"
+                                ToolTip="{app:L 'Shows the file in Explorer, after converting the result. You get to the original in the backup via “Compare pictures”.', 'Zeigt die Datei im Explorer, nach dem Konvertieren das Ergebnis. Zum Original in der Sicherung kommst du über „Bild vergleichen“.'}" ToolTipService.ShowOnDisabled="True" />
+                        <Button DockPanel.Dock="Right" Content="{app:L 'Compare pictures', 'Bild vergleichen'}" Tag="&#xE89A;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding VergleichenCommand}"
+                                ToolTip="{Binding VergleichText}" ToolTipService.ShowOnDisabled="True" />
+                        <TextBlock Text="{app:L 'Done', 'Erledigt'}" Style="{StaticResource Ueberschrift}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding ErledigtSumme}" Style="{StaticResource Leise}" VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis"
+                                   ToolTip="{app:L 'This is how much smaller the results in the list are than their originals, plus everything converting has saved in the library so far. It is stored in the files themselves and stays after cleaning up. Each file counts once. The space is freed when you delete the originals in the backup.', 'Um so viel sind die Ergebnisse in der Liste kleiner als ihre Originale, dazu alles, was das Konvertieren in der Bibliothek bisher gespart hat. Das steht in den Dateien selbst und bleibt auch nach dem Aufräumen. Je Datei einmal gezählt. Frei wird der Platz, wenn du die Originale in der Sicherung löschst.'}" />
+                    </DockPanel>
+                    <DataGrid Style="{StaticResource Tabelle}" ItemsSource="{Binding Erledigte}" SelectedItem="{Binding MarkiertErledigt}" CanUserSortColumns="False"
+                              AutomationProperties.Name="{app:L 'Finished jobs', 'Erledigte Aufträge'}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{app:L 'Time', 'Zeit'}" Binding="{Binding ZeitText, Mode=OneTime}" Width="84" ElementStyle="{StaticResource Gekuerzt}" />
+                            <DataGridTemplateColumn Header="{app:L 'File', 'Datei'}" Width="*" CellTemplate="{StaticResource DateiMitOrdner}" />
+                            <DataGridTemplateColumn Header="{app:L 'Task', 'Aufgabe'}" Width="0.8*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <DockPanel ToolTip="{Binding Aufgabe, Mode=OneTime}" Background="Transparent">
+                                            <ContentPresenter Content="{Binding Symbol, Mode=OneTime}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Aufgabe, Mode=OneTime}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn x:Name="SpalteRechner" Header="{app:L 'Computer', 'Rechner'}" Binding="{Binding Rechner, Mode=OneTime}" Width="90" ElementStyle="{StaticResource Gekuerzt}" />
+                            <DataGridTemplateColumn Header="{app:L 'Result', 'Ergebnis'}" Width="226">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Background="Transparent" ToolTip="{Binding Hinweis, Mode=OneTime}">
+                                                <ContentPresenter Content="{Binding Ergebnis, Mode=OneTime}" />
+                                            </Border>
+                                            <Border Background="Transparent" Margin="5,0,0,0" ToolTip="{Binding BildText, Mode=OneTime}" Visibility="{Binding HatBild, Mode=OneTime, Converter={StaticResource Sichtbar}}">
+                                                <ContentPresenter Content="{Binding Bild, Mode=OneTime}" />
+                                            </Border>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

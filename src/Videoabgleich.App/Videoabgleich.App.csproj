@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>ShrinkSync</AssemblyName>
+    <AssemblyTitle>ShrinkSync</AssemblyTitle>
+    <ApplicationIcon>ShrinkSync.ico</ApplicationIcon>
+    <RootNamespace>Videoabgleich.App</RootNamespace>
+    <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <!-- Gilt nur für "dotnet publish": eine einzelne .exe mit eingebauter Laufzeit -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <!-- Entpackt beim ersten Start nach %TEMP%\.net. Ohne das scheitert WPF unter .NET 11.0.1 an DirectWriteForwarder.dll. -->
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Videoabgleich.Kern\Videoabgleich.Kern.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- Texte aus den Paketen des Toolkits und der .NET-Laufzeit. Beim Wechsel der Version erneuern. -->
+    <EmbeddedResource Include="Lizenzen.txt" LogicalName="Lizenzen.txt" />
+  </ItemGroup>
+</Project>

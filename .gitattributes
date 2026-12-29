@@ -1,0 +1,11 @@
+# Text einheitlich mit LF speichern, beim Auschecken gilt die Einstellung des Rechners.
+* text=auto
+
+# Windows-Skripte brauchen CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.ico binary
+*.mkv binary
+*.mp4 binary

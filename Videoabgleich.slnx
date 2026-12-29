@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Videoabgleich.App/Videoabgleich.App.csproj" />
+    <Project Path="src/Videoabgleich.Kern/Videoabgleich.Kern.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Videoabgleich.Tests/Videoabgleich.Tests.csproj" />
+  </Folder>
+</Solution>

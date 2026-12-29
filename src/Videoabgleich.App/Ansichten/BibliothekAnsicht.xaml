@@ -1,0 +1,418 @@
+<UserControl x:Class="Videoabgleich.App.Ansichten.BibliothekAnsicht"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Videoabgleich.App">
+    <UserControl.Resources>
+        <!-- Leere Schätzung: "–" mit Erklärung -->
+        <Style x:Key="Schaetzung" TargetType="TextBlock" BasedOn="{StaticResource Rechts}">
+            <Setter Property="ToolTip" Value="{Binding ErsparnisErklaerung}" />
+        </Style>
+        <!-- Symbol und Größe einer Seite -->
+        <DataTemplate x:Key="StandD1">
+            <DockPanel>
+                <ContentPresenter Content="{Binding SymbolD1}" Width="22" />
+                <TextBlock Text="{Binding GroesseD1}" Style="{StaticResource Rechts}" />
+            </DockPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="StandD2">
+            <DockPanel>
+                <ContentPresenter Content="{Binding SymbolD2}" Width="22" />
+                <TextBlock Text="{Binding GroesseD2}" Style="{StaticResource Rechts}" />
+            </DockPanel>
+        </DataTemplate>
+        <Style x:Key="Seitenknopf" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="ContentTemplate" Value="{StaticResource MitSymbol}" />
+            <Setter Property="Content" Value="" />
+            <Setter Property="Padding" Value="7,4" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+        </Style>
+        <DataTemplate x:Key="Einzelheiten">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="3*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource Ueberschrift}" TextWrapping="Wrap" />
+                    <WrapPanel Margin="0,6,0,8">
+                        <ContentPresenter Content="{Binding Zustand}" Margin="0,0,12,0" />
+                        <ContentPresenter Content="{Binding AktionSymbol}" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding StandMitAktion}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding ErgebnisText}" Style="{StaticResource NurMitInhalt}" Margin="0,0,0,6" />
+                    <!-- Der Tooltip am ContentPresenter sähe nur die Plakette -->
+                    <Border ToolTip="{Binding BildText}" Background="Transparent" HorizontalAlignment="Left" Margin="0,0,0,6">
+                        <ContentPresenter Content="{Binding Bild}" />
+                    </Border>
+                    <TextBlock Text="{Binding Begruendung}" Style="{StaticResource NurMitInhalt}" Margin="0,0,0,6" />
+                    <TextBlock Text="{Binding GrundText}" Style="{StaticResource NurMitInhalt}" Margin="0,0,0,6" />
+                    <TextBlock Text="{Binding FehlschlagText}" Style="{StaticResource NurMitInhalt}" Margin="0,0,0,6" />
+                    <TextBlock Text="{Binding UntertitelHinweis}" Style="{StaticResource NurMitInhalt}" Margin="0,0,0,6" />
+                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource Befundliste}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource Merkmaltabelle}" />
+                    <TextBlock Style="{StaticResource NurMitInhalt}" Text="{Binding OrtD1}" Margin="4,8,0,0" />
+                    <TextBlock Style="{StaticResource NurMitInhalt}" Text="{Binding OrtD2}" Margin="4,2,0,0" />
+                    <StackPanel Margin="0,14,0,0" Visibility="{Binding HatVermerke, Converter={StaticResource Sichtbar}}">
+                        <TextBlock Text="{Binding VermerkeTitel}" Style="{StaticResource Leise}" FontWeight="SemiBold" Margin="4,0,0,3" />
+                        <ItemsControl ItemsSource="{Binding Vermerke}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="130" />
+                                            <ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Name, Mode=OneTime}" Style="{StaticResource Leise}" Margin="4,0,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name, Mode=OneTime}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Links, Mode=OneTime}" TextWrapping="Wrap" Margin="6,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="DateiMitHinweis">
+            <DockPanel>
+                <ContentPresenter DockPanel.Dock="Right" Content="{Binding UntertitelSymbol}" VerticalAlignment="Center" Margin="8,0,4,0" />
+                <ContentPresenter DockPanel.Dock="Right" Content="{Binding FehlschlagSymbol}" VerticalAlignment="Center" Margin="8,0,4,0" />
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource DateiMitOrdner}" />
+            </DockPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="Aktionszeichen">
+            <ContentPresenter Content="{Binding AktionSymbol}" HorizontalAlignment="Center" />
+        </DataTemplate>
+    </UserControl.Resources>
+    <DockPanel>
+        <!-- Wo man steht und was als Nächstes sinnvoll ist -->
+        <Border x:Name="Ablaufleiste" DockPanel.Dock="Top" Style="{StaticResource Flaeche}" Padding="5,5,5,6" Margin="0,0,0,8" DataContext="{Binding Haupt.Ablauf}">
+            <StackPanel>
+                <ItemsControl ItemsSource="{Binding Schritte}" Focusable="False" AutomationProperties.Name="{app:L 'Steps', 'Ablauf'}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button x:Name="Knopf" Style="{StaticResource Flachknopf}" Margin="1,0" Padding="9,6" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Titel, Mode=OneTime}"
+                                    Command="{Binding DataContext.GeheCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                <Button.ToolTip>
+                                    <TextBlock Text="{Binding Erklaerung, Mode=OneTime}" TextWrapping="Wrap" MaxWidth="360" />
+                                </Button.ToolTip>
+                                <DockPanel>
+                                    <ContentPresenter Content="{Binding Symbol, Mode=OneTime}" Width="28" />
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock x:Name="Titel"><Run Text="{Binding Nummer, Mode=OneTime}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" /><Run Text=" " /><Run Text="{Binding Titel, Mode=OneTime}" /></TextBlock>
+                                            <TextBlock x:Name="Haken" Text="&#xE73E;" Style="{StaticResource Zeichen}" FontSize="12" Margin="7,0,0,0" app:Faerbung.Text="Gut" ToolTip="{app:L 'Done', 'Erledigt'}" Visibility="Collapsed" />
+                                            <TextBlock Text="{Binding Zusatz, Mode=OneTime}" Style="{StaticResource Leise}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Stand, Mode=OneTime}" Style="{StaticResource Leise}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Erledigt, Mode=OneTime}" Value="True">
+                                    <Setter TargetName="Haken" Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Jetzt, Mode=OneTime}" Value="True">
+                                    <Setter TargetName="Knopf" Property="Background" Value="{DynamicResource SystemFillColorNeutralBackgroundBrush}" />
+                                    <Setter TargetName="Titel" Property="FontWeight" Value="SemiBold" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DockPanel Margin="10,6,5,0">
+                    <Button DockPanel.Dock="Right" Content="{app:L 'View', 'Ansehen'}" Command="{Binding GeheCommand}" CommandParameter="{Binding Ziel}" Padding="12,4" Margin="10,0,0,0"
+                            Visibility="{Binding HatZiel, Converter={StaticResource Sichtbar}}" AutomationProperties.Name="{app:L 'View the next step', 'Nächsten Schritt ansehen'}" />
+                    <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"><Run Text="{app:L 'Next:', 'Als Nächstes:'}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{Binding Naechstes, Mode=OneWay}" /></TextBlock>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+        <Border DockPanel.Dock="Top" CornerRadius="5" Padding="10,6" Margin="0,0,0,8"
+                Background="{DynamicResource SystemFillColorCriticalBackgroundBrush}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding NichtLesbarText}" Value="">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <DockPanel>
+                <TextBlock Text="&#xE72E;" Style="{StaticResource Zeichen}" Margin="0,0,10,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                <TextBlock Text="{Binding NichtLesbarText, Mode=OneWay}" TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Flaeche}" Padding="12,9" Margin="0,8,0,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="{app:L 'Clear selection', 'Auswahl aufheben'}" Command="{Binding AuswahlAufhebenCommand}" Margin="0,0,16,0" />
+                    <Button Content="{Binding KonvertierenText}" Tag="&#xE73F;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding KonvertierenCommand}"
+                            Style="{DynamicResource AccentButtonStyle}" Margin="0,0,8,0" Padding="14,7" />
+                    <Button Content="{Binding SynchronisierenText}" Tag="&#xE8AB;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding SynchronisierenCommand}"
+                            Style="{DynamicResource AccentButtonStyle}" Padding="14,7" ToolTip="{app:L 'Copy, replace, move and note as planned in the list', 'Kopieren, ersetzen, verschieben und vermerken, wie in der Liste geplant'}"
+                            Visibility="{Binding Haupt.HatD2, Converter={StaticResource Sichtbar}}" />
+                </StackPanel>
+                <TextBlock Text="{Binding AuswahlText}" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding AuswahlText}" />
+            </DockPanel>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="20*" MinWidth="300" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="30*" MinWidth="460" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Ordner -->
+            <Border Style="{StaticResource Flaeche}" Padding="4">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="8,4,4,6">
+                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Sortierungen}" SelectedItem="{Binding Sortierung}" Width="145"
+                                  AutomationProperties.Name="{app:L 'Sort folders by', 'Ordner sortieren nach'}" ToolTip="{app:L 'Sort folders by', 'Ordner sortieren nach'}" />
+                        <TextBlock DockPanel.Dock="Right" Text="&#xE8CB;" Style="{StaticResource Zeichen}" Margin="0,0,8,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" ToolTip="{app:L 'Sorted by', 'Sortiert nach'}" />
+                        <TextBlock Text="{app:L 'Folder', 'Ordner'}" Style="{StaticResource Ueberschrift}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <DataGrid x:Name="Ordner" Style="{StaticResource Tabelle}" ItemsSource="{Binding SichtbareOrdner}"
+                              SelectedItem="{Binding AktiverOrdner}" CanUserSortColumns="False" AutomationProperties.Name="{app:L 'Folder', 'Ordner'}"
+                              MouseDoubleClick="OrdnerDoppelklick" PreviewKeyDown="OrdnerTaste">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="38" CellStyle="{StaticResource Kastenzelle}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Style="{StaticResource Kaestchen}" IsChecked="{Binding Auswahl, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Waehlbar}"
+                                                  ToolTip="{app:L 'Select everything in this folder', 'Alles in diesem Ordner auswählen'}"
+                                                  AutomationProperties.Name="{Binding Name}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Name" Width="*" MinWidth="150">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="{Binding Einzug}" />
+                                            <Button x:Name="Pfeil" Width="20" Height="22" Padding="0" Margin="0,0,4,0" Focusable="False" Cursor="Hand"
+                                                    Background="Transparent" BorderThickness="0" FontFamily="{StaticResource Symbolschrift}" FontSize="10"
+                                                    Content="&#xE76C;" CommandParameter="{Binding}" AutomationProperties.Name="{app:L 'Expand', 'Aufklappen'}"
+                                                    Command="{Binding DataContext.KlappeCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" ToolTip="{Binding Name}" />
+                                            <TextBlock Text="{Binding DateienText}" Style="{StaticResource Leise}" VerticalAlignment="Center" Margin="7,0,0,0" ToolTip="{app:L 'Files in this folder', 'Dateien in diesem Ordner'}" />
+                                        </StackPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IstOffen}" Value="True">
+                                                <Setter TargetName="Pfeil" Property="Content" Value="&#xE70D;" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Klappbar}" Value="False">
+                                                <Setter TargetName="Pfeil" Property="Visibility" Value="Hidden" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn x:Name="OrdnerGroesse" Header="{app:L 'Size', 'Größe'}" Binding="{Binding GroesseD1}" ElementStyle="{StaticResource Rechts}" HeaderStyle="{StaticResource KopfRechts}" Width="76" />
+                            <DataGridTextColumn x:Name="OrdnerD1" Header="D1" Binding="{Binding GroesseD1}" ElementStyle="{StaticResource Rechts}" HeaderStyle="{StaticResource KopfRechts}" Width="70" />
+                            <DataGridTextColumn x:Name="OrdnerD2" Header="D2" Binding="{Binding GroesseD2}" ElementStyle="{StaticResource Rechts}" HeaderStyle="{StaticResource KopfRechts}" Width="70" />
+                            <DataGridTextColumn Binding="{Binding FertigText}" Width="40" HeaderStyle="{StaticResource KopfRechts}">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Rechts}">
+                                        <Setter Property="ToolTip" Value="{Binding FertigErklaerung}" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{Binding Source={x:Static app:Symbole.Konvertiert}, Path=Zeichen, Mode=OneTime}" Style="{StaticResource Zeichen}" app:Faerbung.Text="Gut" ToolTip="{app:L 'Done: converted, or checked and deliberately not converted', 'Fertig: konvertiert, oder geprüft und bewusst nicht konvertiert'}" AutomationProperties.Name="{app:L 'Done', 'Fertig'}" />
+                                </DataGridTextColumn.Header>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Binding="{Binding OffenText}" Width="40" ElementStyle="{StaticResource Rechts}" HeaderStyle="{StaticResource KopfRechts}">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="&#xE73F;" Style="{StaticResource Zeichen}" app:Faerbung.Text="Hinweis" ToolTip="{app:L 'Still to convert', 'Noch zu konvertieren'}" AutomationProperties.Name="{app:L 'Still to convert', 'Noch zu konvertieren'}" />
+                                </DataGridTextColumn.Header>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="OrdnerEingereiht" Binding="{Binding EingereihtText}" Width="40" Visibility="Collapsed" ElementStyle="{StaticResource Rechts}" HeaderStyle="{StaticResource KopfRechts}">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{Binding Source={x:Static app:Symbole.Eingereiht}, Path=Zeichen, Mode=OneTime}" Style="{StaticResource Zeichen}" ToolTip="{app:L 'In the queue', 'In der Warteschlange'}" AutomationProperties.Name="{app:L 'In the queue', 'In der Warteschlange'}" />
+                                </DataGridTextColumn.Header>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Binding="{Binding EntscheidungenText}" Width="40" ElementStyle="{StaticResource Rechts}" HeaderStyle="{StaticResource KopfRechts}">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="&#xE9CE;" Style="{StaticResource Zeichen}" app:Faerbung.Text="Warnung" ToolTip="{app:L 'Decision needed', 'Entscheidung nötig'}" AutomationProperties.Name="{app:L 'Decision needed', 'Entscheidung nötig'}" />
+                                </DataGridTextColumn.Header>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Binding="{Binding GespartText}" ElementStyle="{StaticResource Rechts}" HeaderStyle="{StaticResource KopfRechts}" Width="76">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{app:L 'saved', 'gespart'}" ToolTip="{Binding DataContext.GespartErklaerung, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+                                </DataGridTextColumn.Header>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Binding="{Binding ErsparnisText}" ElementStyle="{StaticResource Schaetzung}" HeaderStyle="{StaticResource KopfRechts}" Width="88">
+                                <DataGridTextColumn.Header>
+                                    <TextBlock Text="{app:L 'saves about', 'spart etwa'}" ToolTip="{Binding DataContext.SchaetzungText, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+                                </DataGridTextColumn.Header>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" />
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="180" />
+                    <RowDefinition Height="8" />
+                    <RowDefinition Height="290" MinHeight="80" />
+                </Grid.RowDefinitions>
+
+                <!-- Dateien -->
+                <Border Style="{StaticResource Flaeche}" Padding="4">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="8,4,4,4">
+                            <ToggleButton x:Name="Erklaerung" DockPanel.Dock="Right" Padding="8,5" Margin="6,0,0,0" ToolTip="{app:L 'What do the symbols mean?', 'Was bedeuten die Symbole?'}" AutomationProperties.Name="{app:L 'Legend', 'Zeichenerklärung'}">
+                                <TextBlock Text="&#xE897;" Style="{StaticResource Zeichen}" />
+                            </ToggleButton>
+                            <Button DockPanel.Dock="Right" Content="" Tag="&#xE74E;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding CsvSpeichernCommand}" Padding="8,5" Margin="6,0,0,0"
+                                    ToolTip="{app:L 'Save comparison as CSV for Excel', 'Abgleich als CSV für Excel speichern'}" AutomationProperties.Name="{app:L 'Save as CSV', 'Als CSV speichern'}" />
+                            <TextBox DockPanel.Dock="Right" Width="220" Text="{Binding Suche, UpdateSourceTrigger=PropertyChanged, Delay=150}"
+                                     AutomationProperties.Name="{app:L 'Search', 'Suche'}" ToolTip="{app:L 'Searches file and folder names', 'Sucht in Datei- und Ordnernamen'}" />
+                            <TextBlock DockPanel.Dock="Right" Text="&#xE721;" Style="{StaticResource Zeichen}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="8,0" />
+                            <TextBlock Style="{StaticResource Ueberschrift}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       Text="{Binding AktiverOrdner.Name}" />
+                            <Popup IsOpen="{Binding IsChecked, ElementName=Erklaerung}" PlacementTarget="{Binding ElementName=Erklaerung}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                                <Border Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1"
+                                        CornerRadius="8" Padding="18,14" Margin="10">
+                                    <ItemsControl ItemsSource="{Binding Haupt.Hilfe.Zeichen, Mode=OneWay}" ItemTemplate="{StaticResource Zeichengruppe}" Focusable="False" />
+                                </Border>
+                            </Popup>
+                        </DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="4,0,0,4">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding AusgeblendetText}" Style="{StaticResource NurMitInhalt}" TextWrapping="NoWrap" VerticalAlignment="Center" Margin="6,0,4,0"
+                                   ToolTip="{app:L 'These files saved too little with the chosen or a more economical quality level and stay as they are. You can show them in Settings.', 'Diese Dateien haben mit der gewählten oder einer sparsameren Qualitätsstufe zu wenig gespart und bleiben, wie sie sind. Einblenden lassen sie sich in den Einstellungen.'}" />
+                        <ToggleButton DockPanel.Dock="Right" IsChecked="{Binding NurOhneUntertitel}" VerticalAlignment="Top" Padding="9,4" Margin="6,0,0,0" FontSize="12"
+                                      Visibility="{Binding ZeigtUntertitelfilter, Converter={StaticResource Sichtbar}}" AutomationProperties.Name="{app:L 'Only files with missing subtitles', 'Nur Dateien mit fehlenden Untertiteln'}"
+                                      ToolTip="{app:L 'Show only files where the subtitles for an audio track are missing. Works together with the filters on the left. Which languages count is set in Settings.', 'Nur Dateien zeigen, bei denen zu einer Tonspur der Untertitel fehlt. Wirkt zusammen mit den Filtern links. Welche Sprachen zählen, steht in den Einstellungen.'}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Source={x:Static app:Symbole.UntertitelFehlen}, Path=Zeichen, Mode=OneTime}" Style="{StaticResource Zeichen}" Margin="0,0,6,0" />
+                                <TextBlock Text="{Binding UntertitelText}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <ListBox Style="{StaticResource Reiterleiste}" FontSize="12"
+                                 ItemsSource="{Binding Filter}" SelectedItem="{Binding AktiverFilter}" AutomationProperties.Name="{app:L 'Filter', 'Filter'}">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource Reiter}">
+                                    <Setter Property="Visibility" Value="{Binding Sichtbar, Converter={StaticResource Sichtbar}}" />
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding Text}" />
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <ContentPresenter Content="{Binding Symbol, Mode=OneTime}" Margin="0,0,6,0" />
+                                        <TextBlock Text="{Binding Anzeigetext}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        </DockPanel>
+                        <TextBlock DockPanel.Dock="Bottom" Text="{Binding LeerText}" Style="{StaticResource NurMitInhalt}" HorizontalAlignment="Center" Margin="0,0,0,40" />
+                        <DataGrid x:Name="Dateien" Style="{StaticResource Tabelle}" ItemsSource="{Binding Liste}" SelectedItem="{Binding AktiveZeile}"
+                                  AutomationProperties.Name="{app:L 'Files', 'Dateien'}" PreviewKeyDown="DateiTaste" RowHeight="30">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="38" CanUserSort="False" CellStyle="{StaticResource Kastenzelle}" HeaderStyle="{StaticResource Kastenkopf}">
+                                    <DataGridTemplateColumn.Header>
+                                        <CheckBox Style="{StaticResource Kaestchen}" ToolTip="{app:L 'Select all shown', 'Alle angezeigten auswählen'}"
+                                                  AutomationProperties.Name="{app:L 'Select all shown', 'Alle angezeigten auswählen'}"
+                                                  IsChecked="{Binding DataContext.AlleAngezeigten, RelativeSource={RelativeSource AncestorType=DataGrid}, UpdateSourceTrigger=PropertyChanged}" />
+                                    </DataGridTemplateColumn.Header>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Style="{StaticResource Kaestchen}" IsChecked="{Binding Ausgewaehlt, UpdateSourceTrigger=PropertyChanged}"
+                                                      IsEnabled="{Binding Waehlbar}" AutomationProperties.Name="{Binding Name}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="{app:L 'File', 'Datei'}" Width="*" MinWidth="160" SortMemberPath="Name" CellTemplate="{StaticResource DateiMitHinweis}" />
+                                <DataGridTemplateColumn x:Name="DateiD1" Header="D1" Width="92" SortMemberPath="BytesD1" CellTemplate="{StaticResource StandD1}" HeaderStyle="{StaticResource KopfRechts}" />
+                                <DataGridTemplateColumn x:Name="DateiZeichen" Width="46" SortMemberPath="Gruppe" CellStyle="{StaticResource Kastenzelle}" HeaderStyle="{StaticResource Kastenkopf}" Header="" CellTemplate="{StaticResource Aktionszeichen}" />
+                                <DataGridTemplateColumn x:Name="DateiStand" Header="{app:L 'Status', 'Stand'}" Width="54" SortMemberPath="SymbolD1.Name" CellStyle="{StaticResource Kastenzelle}" HeaderStyle="{StaticResource Kastenkopf}">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ContentPresenter Content="{Binding SymbolD1}" HorizontalAlignment="Center" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn x:Name="DateiZeichenEinzeln" Width="40" SortMemberPath="Gruppe" CellStyle="{StaticResource Kastenzelle}" HeaderStyle="{StaticResource Kastenkopf}" Header="" CellTemplate="{StaticResource Aktionszeichen}" />
+                                <DataGridTemplateColumn x:Name="DateiD2" Header="D2" Width="92" SortMemberPath="BytesD2" CellTemplate="{StaticResource StandD2}" HeaderStyle="{StaticResource KopfRechts}" />
+                                <DataGridTemplateColumn Header="{app:L 'Planned action', 'Geplante Aktion'}" Width="210" SortMemberPath="StandText">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding StandText}" ToolTip="{Binding Aktionshinweis}" TextTrimming="CharacterEllipsis" Margin="10,0,0,0" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn x:Name="DateiGroesse" Header="{app:L 'Size', 'Größe'}" Binding="{Binding GroesseD1}" Width="86" SortMemberPath="BytesD1" ElementStyle="{StaticResource Rechts}" HeaderStyle="{StaticResource KopfRechts}" />
+                                <DataGridTextColumn Binding="{Binding ErsparnisText}" Width="88" SortMemberPath="ErsparnisSortierung" ElementStyle="{StaticResource Schaetzung}" HeaderStyle="{StaticResource KopfRechts}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{app:L 'saves about', 'spart etwa'}" ToolTip="{Binding DataContext.SchaetzungText, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+
+                <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" />
+
+                <!-- Einzelheiten -->
+                <Border Grid.Row="2" Style="{StaticResource Flaeche}" Padding="12,8">
+                    <Grid>
+                        <TextBlock Text="{app:L 'Click a file to see findings and the comparison.', 'Datei anklicken, um Befunde und den Vergleich zu sehen.'}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Leise}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HatZeile}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <DockPanel Visibility="{Binding HatZeile, Converter={StaticResource Sichtbar}}">
+                            <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                                <Button Content="{app:L 'Compare pictures', 'Bild vergleichen'}" Tag="&#xE89A;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding VergleichenCommand}" Margin="0,0,14,0"
+                                        ToolTip="{app:L 'Play both versions at the same time', 'Beide Fassungen gleichzeitig abspielen'}" Visibility="{Binding AktiveZeile.Vergleichbar, Converter={StaticResource Sichtbar}}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,14,0" Visibility="{Binding AktiveZeile.HatD1, Converter={StaticResource Sichtbar}}">
+                                    <TextBlock Text="D1" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,6,0" Visibility="{Binding Haupt.HatD2, Converter={StaticResource Sichtbar}}" />
+                                    <Button Style="{StaticResource Seitenknopf}" Tag="&#xE768;" Command="{Binding AbspielenCommand}" CommandParameter="D1" Margin="0" ToolTip="{app:L 'Play file', 'Datei abspielen'}" AutomationProperties.Name="{app:L 'Play D1', 'D1 abspielen'}" />
+                                    <Button Style="{StaticResource Seitenknopf}" Tag="&#xE838;" Command="{Binding OrdnerOeffnenCommand}" CommandParameter="D1" ToolTip="{app:L 'Open folder', 'Ordner öffnen'}" AutomationProperties.Name="{app:L 'Open folder on D1', 'Ordner auf D1 öffnen'}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,14,0" Visibility="{Binding AktiveZeile.HatD2, Converter={StaticResource Sichtbar}}">
+                                    <TextBlock Text="D2" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                    <Button Style="{StaticResource Seitenknopf}" Tag="&#xE768;" Command="{Binding AbspielenCommand}" CommandParameter="D2" ToolTip="{app:L 'Play file on D2', 'Datei auf D2 abspielen'}" AutomationProperties.Name="{app:L 'Play D2', 'D2 abspielen'}" />
+                                    <Button Style="{StaticResource Seitenknopf}" Tag="&#xE838;" Command="{Binding OrdnerOeffnenCommand}" CommandParameter="D2" ToolTip="{app:L 'Open folder on D2', 'Ordner auf D2 öffnen'}" AutomationProperties.Name="{app:L 'Open folder on D2', 'Ordner auf D2 öffnen'}" />
+                                </StackPanel>
+                                <Button Content="{app:L 'Convert anyway', 'Trotzdem konvertieren'}" Tag="&#xE73F;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding TrotzdemKonvertierenCommand}" Margin="0,0,14,0"
+                                        Visibility="{Binding DarfKonvertieren, Converter={StaticResource Sichtbar}}" />
+                                <Button Content="{app:L 'Delete', 'Löschen'}" Tag="&#xE74D;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding LoeschenCommand}" Margin="0,0,14,0"
+                                        IsEnabled="{Binding DarfLoeschen}" ToolTip="{Binding LoeschenTipp}" ToolTipService.ShowOnDisabled="True" />
+                                <Button Content="{app:L 'Undo match', 'Zuordnung lösen'}" Tag="&#xE7A7;" ContentTemplate="{StaticResource MitSymbol}" Command="{Binding ZuordnungLoesenCommand}"
+                                        ToolTip="{app:L 'You matched these two files by hand', 'Du hast diese beiden Dateien von Hand zusammengeführt'}" Visibility="{Binding AktiveZeile.VonHandZugeordnet, Converter={StaticResource Sichtbar}}" />
+                            </WrapPanel>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ContentControl Content="{Binding AktiveZeile}" ContentTemplate="{StaticResource Einzelheiten}" Focusable="False" />
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</UserControl>

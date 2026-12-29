@@ -1,0 +1,109 @@
+<Window x:Class="Videoabgleich.App.Vergleichsfenster"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:Videoabgleich.App"
+        Width="1280" Height="860" MinWidth="880" MinHeight="520" FontSize="13" WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <Style x:Key="Taste" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="ContentTemplate" Value="{StaticResource MitSymbol}" />
+            <Setter Property="Content" Value="" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Margin" Value="0,0,4,0" />
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+
+    </Window.Resources>
+    <DockPanel Margin="10">
+        <!-- Welche Datei auf welcher Seite -->
+        <Grid DockPanel.Dock="Top" Margin="2,0,2,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <DockPanel>
+                <Button DockPanel.Dock="Left" Style="{StaticResource Taste}" Tag="&#xE838;" Click="OrdnerLinks" Margin="0,0,10,0" VerticalAlignment="Center" ToolTip="{app:L 'Open folder', 'Ordner öffnen'}" AutomationProperties.Name="{app:L 'Open the folder of the left file', 'Ordner der linken Datei öffnen'}" />
+                <StackPanel>
+                    <TextBlock x:Name="NameLinks" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="AngabenLinks" Style="{StaticResource Leise}" />
+                </StackPanel>
+            </DockPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="16,0">
+                <!-- Die Einträge müssen den Fokus annehmen dürfen, sonst wählt WPF sie beim Klick nicht aus. Die Tasten fängt das Fenster vorher ab. -->
+                <ListBox x:Name="Darstellung" Style="{StaticResource Reiterleiste}" SelectedIndex="0" SelectionChanged="DarstellungGewaehlt" AutomationProperties.Name="{app:L 'View', 'Darstellung'}">
+                    <ListBoxItem ToolTip="{app:L 'On top of each other, move the divider', 'Übereinander, Trenner verschieben'}" AutomationProperties.Name="{app:L 'Overlay', 'Übereinander'}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8AB;" Style="{StaticResource Zeichen}" Margin="0,0,7,0" />
+                            <TextBlock Text="{app:L 'Divider', 'Trenner'}" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem AutomationProperties.Name="{app:L 'Side by side', 'Nebeneinander'}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE89A;" Style="{StaticResource Zeichen}" Margin="0,0,7,0" />
+                            <TextBlock Text="{app:L 'Side by side', 'Nebeneinander'}" />
+                        </StackPanel>
+                    </ListBoxItem>
+                </ListBox>
+                <Border Width="16" />
+                <ListBox x:Name="Zoomstufe" Style="{StaticResource Reiterleiste}" SelectedIndex="0" SelectionChanged="ZoomGewaehlt" AutomationProperties.Name="{app:L 'Zoom', 'Zoom'}" ToolTip="{app:L 'Also with the mouse wheel. When zoomed in, you can drag the section.', 'Auch mit dem Mausrad. Vergrößert lässt sich der Ausschnitt ziehen.'}">
+                    <ListBoxItem Content="{app:L 'Fit', 'Passend'}" />
+                    <ListBoxItem Content="1:1" />
+                    <ListBoxItem Content="2:1" />
+                    <ListBoxItem Content="4:1" />
+                </ListBox>
+            </StackPanel>
+            <DockPanel Grid.Column="2">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Taste}" Tag="&#xE838;" Click="OrdnerRechts" Margin="10,0,0,0" VerticalAlignment="Center" ToolTip="{app:L 'Open folder', 'Ordner öffnen'}" AutomationProperties.Name="{app:L 'Open the folder of the right file', 'Ordner der rechten Datei öffnen'}" />
+                <StackPanel>
+                    <TextBlock x:Name="NameRechts" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                    <TextBlock x:Name="AngabenRechts" Style="{StaticResource Leise}" TextAlignment="Right" />
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+
+        <StackPanel DockPanel.Dock="Bottom">
+            <DockPanel Margin="2,10,2,0">
+                <TextBlock x:Name="Zeit" DockPanel.Dock="Left" Width="64" VerticalAlignment="Center" />
+                <TextBlock x:Name="Dauer" DockPanel.Dock="Right" Width="64" VerticalAlignment="Center" TextAlignment="Right" Style="{StaticResource Leise}" />
+                <Slider x:Name="Regler" Focusable="False" IsMoveToPointEnabled="True" ValueChanged="ReglerBewegt" VerticalAlignment="Center" AutomationProperties.Name="{app:L 'Position in the film', 'Stelle im Film'}" />
+            </DockPanel>
+            <DockPanel Margin="2,6,2,0">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button Style="{StaticResource Taste}" Tag="&#xEB9E;" Click="Zurueck10" ToolTip="{app:L '10 seconds back (Shift + left arrow)', '10 Sekunden zurück (Umschalt + Pfeil links)'}" AutomationProperties.Name="{app:L '10 seconds back', '10 Sekunden zurück'}" />
+                    <Button Style="{StaticResource Taste}" Tag="&#xE892;" Click="BildZurueck" ToolTip="{app:L 'One frame back (left arrow)', 'Ein Bild zurück (Pfeil links)'}" AutomationProperties.Name="{app:L 'One frame back', 'Ein Bild zurück'}" />
+                    <Button x:Name="Spielknopf" Style="{StaticResource Taste}" Tag="&#xE768;" Click="Umschalten" Padding="18,7" ToolTip="{app:L 'Play and pause (space)', 'Abspielen und anhalten (Leertaste)'}" AutomationProperties.Name="{app:L 'Play', 'Abspielen'}" />
+                    <Button Style="{StaticResource Taste}" Tag="&#xE893;" Click="BildVor" ToolTip="{app:L 'One frame forward (right arrow)', 'Ein Bild vor (Pfeil rechts)'}" AutomationProperties.Name="{app:L 'One frame forward', 'Ein Bild vor'}" />
+                    <Button Style="{StaticResource Taste}" Tag="&#xEB9D;" Click="Vor10" ToolTip="{app:L '10 seconds forward (Shift + right arrow)', '10 Sekunden vor (Umschalt + Pfeil rechts)'}" AutomationProperties.Name="{app:L '10 seconds forward', '10 Sekunden vor'}" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                    <ContentPresenter x:Name="Messergebnis" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Button x:Name="Messknopf" Style="{StaticResource Taste}" Content="{app:L 'Measure quality', 'Qualität messen'}" Tag="&#xE9D9;" Click="Messen" Margin="0"
+                            ToolTip="{app:L 'Compares five points with the original by calculation and rates them very good, good or have a look. Takes about a minute, longer for 4K.', 'Vergleicht fünf Stellen rechnerisch mit dem Original und bewertet sie mit sehr gut, gut oder ansehen. Dauert etwa eine Minute, bei 4K länger.'}" />
+                </StackPanel>
+                <DockPanel Margin="16,0">
+                    <TextBlock x:Name="Stellentext" Text="{app:L 'Looking for points worth a look ...', 'Sucht lohnende Stellen ...'}" Style="{StaticResource Leise}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ItemsControl x:Name="Stellen" Focusable="False" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource Taste}" Padding="8,4" Margin="0,0,4,4" Tag="{Binding Zeichen, Mode=OneTime}" Content="{Binding Text, Mode=OneTime}"
+                                        ToolTip="{Binding Grund, Mode=OneTime}" Click="StelleGewaehlt" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+            </DockPanel>
+        </StackPanel>
+
+        <Grid>
+            <app:Vergleichsbild x:Name="Bild" />
+            <Border x:Name="Hinweis" Background="#C0000000" CornerRadius="6" Padding="14,9" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock x:Name="Hinweistext" Text="{app:L 'Loading the picture ...', 'Lädt das Bild ...'}" Foreground="White" TextWrapping="Wrap" MaxWidth="600" />
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>
