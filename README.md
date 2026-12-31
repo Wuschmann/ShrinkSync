@@ -2,7 +2,7 @@
 
 Shrink and sync videos. ShrinkSync is a Windows app that converts a video library to HEVC (H.265) to free up space, and keeps a second copy of the library, for example on another NAS or an external drive, in step with the first.
 
-Converting a library is nothing new. What ShrinkSync adds is that it shows you what the conversion actually did: not just a number, but the picture itself, compared frame by frame with the original before the original goes. And instead of buying bigger drives for the library and its backup, you shrink both, and they stay in step.
+Converting a library is nothing new. ShrinkSync also shows you what the conversion did: not just a number, but the picture next to the original, at a glance, before the original goes. Instead of buying bigger drives for the library and its backup, you shrink both, and they stay in step.
 
 No server, no Docker: one exe and a short setup.
 
@@ -16,11 +16,13 @@ A 4K drone video, original on the left, result on the right: 2.2 GB at 87.3 Mbit
 
 ![The same frame zoomed in 4:1](docs/vergleich-zoom.png)
 
-Zoomed in 4:1 on the hazy hills in the distance, you see what the encoder does: the compression blocks of the original drone video are smoothed out, and with them some of the finest detail. That is what HEVC saves on, and you can judge for yourself whether it is worth it.
+Zoomed in 4:1, you see what the encoder does: the compression blocks of the original are smoothed out, and with them some of the finest detail. Judge for yourself whether that is worth it.
 
-Original and result play in step, with a divider or side by side, frame by frame and with zoom up to 4:1. ShrinkSync finds the same frame in both files even when the encoder shifted the timing, and points to the places where the measured picture quality (VMAF) is weakest. The number is only a hint; your eyes decide. The comparison opens with one click from the list of finished jobs, also after a decision.
+Original and result play in step, with a divider or side by side and with zoom. ShrinkSync finds the same frame in both files even when the encoder shifted the timing, and points to the places where the measured picture quality (VMAF) is weakest. The number is only a hint; your eyes decide.
 
 ## What it does
+
+![The library: every file on D1 and D2, what is planned and what has been saved](docs/Library.jpg)
 
 - **Compare:** reads one or two libraries (D1 and D2), matches the files and shows per folder and per file what is there and what is planned.
 - **Convert:** converts films and series with HandBrake, on the graphics card (NVIDIA NVENC, AMD VCN) or the CPU (x265). The result is checked against the original: duration, resolution, audio and subtitle tracks, chapters, HDR, a decode test and an optional picture quality measurement (VMAF).
@@ -29,7 +31,7 @@ Original and result play in step, with a divider or side by side, frame by frame
 - **Decide:** anything unclear (warnings, two different versions, lost Dolby Vision or HDR10+) is shown to you. Nothing is replaced until you decide.
 - **Several computers** can work on the same queue at the same time.
 
-Only the picture is converted. All audio tracks, including Dolby Atmos, TrueHD and DTS-HD, and all subtitles are kept as they are, in their order and with their names. Only rare audio formats that cannot be passed through, such as PCM, become AC3.
+Only the picture is converted. All audio tracks, including Dolby Atmos, TrueHD and DTS-HD, and all subtitles are kept 1:1. Only rare audio formats such as PCM become AC3.
 
 ## What it never does on its own
 
@@ -46,7 +48,10 @@ Only the picture is converted. All audio tracks, including Dolby Atmos, TrueHD a
 ## Getting started
 
 1. Build the app (see below) or take `ShrinkSync.exe` from a [release](https://github.com/Wuschmann/ShrinkSync/releases). It is a single file and needs no installation.
-2. Start it. A short setup guides you through the mode (**Convert a library** on one drive, or **Compare two libraries** with a copy on D2), the folders, the tools, the graphics card and the quality. You can run it again at any time from **Set up** in the sidebar.
+2. Start it. A short setup guides you through mode, folders, tools, graphics card and quality. You can open it again at any time under **Set up**.
+
+   ![The setup, first step: convert one library or keep two in step](docs/Wizard.jpg)
+
 3. Scan the library, look at the plan, tick folders or files and start. Before anything happens, the app shows what it is going to do. Start with a small folder.
 
 Good to know:
@@ -82,9 +87,7 @@ dotnet build Videoabgleich.slnx
 dotnet publish src\Videoabgleich.App -c Release -o ausgabe
 ```
 
-The second command produces a single `ShrinkSync.exe` with the .NET runtime included.
-
-Tests: `dotnet test Videoabgleich.slnx`. Most tests convert, copy and replace small generated videos and need the three tools above. `testdaten\Erzeuge-Testdaten.ps1 -Ziel <folder>` creates two small artificial libraries with all cases, for trying the app without touching real files.
+The second command produces a single `ShrinkSync.exe` with the .NET runtime included. Tests: `dotnet test Videoabgleich.slnx`, they need the three tools above. `testdaten\Erzeuge-Testdaten.ps1 -Ziel <folder>` creates two small artificial libraries for trying the app without touching real files.
 
 The source code, its identifiers and comments are in German. The project is called `Videoabgleich` internally.
 
